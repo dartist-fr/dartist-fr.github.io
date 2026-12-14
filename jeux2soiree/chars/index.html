@@ -158,9 +158,9 @@
   .panel__missions button:disabled{opacity:.35;cursor:default}
   /* Commandes tactiles */
   #touchUI{display:none}
-  body.is-touch.playing #touchUI{display:block}
+  body.is-touch.is-playing #touchUI{display:block}
   body.is-touch #help{display:none}
-  body.is-touch.playing{cursor:auto}
+  body.is-touch.is-playing{cursor:auto}
   .touch__stick{position:fixed;bottom:74px;width:132px;height:132px;border-radius:50%;z-index:8;
     background:rgba(255,255,255,.30);border:3px solid rgba(255,255,255,.8);
     box-shadow:0 4px 18px rgba(90,60,20,.35);touch-action:none}
@@ -176,11 +176,11 @@
   #btnPause{position:fixed;top:12px;right:14px;width:48px;height:48px;border-radius:50%;z-index:8;
     display:none;background:rgba(255,255,255,.92);border:2px solid #bcd9ea;font-size:19px;
     font-weight:900;color:var(--color-blue-deep);touch-action:none}
-  body.is-touch.playing #btnPause{display:block}
+  body.is-touch.is-playing #btnPause{display:block}
   #rotateHint{position:fixed;inset:auto 12px 220px 12px;z-index:8;display:none;text-align:center;
     background:rgba(255,255,255,.95);border:2px solid var(--color-blue-soft);border-radius:16px;padding:10px;
     font-weight:900;color:var(--color-blue-deep)}
-  @media (orientation:portrait){body.is-touch.playing #rotateHint{display:block}}
+  @media (orientation:portrait){body.is-touch.is-playing #rotateHint{display:block}}
   @media (max-width:640px){
     #titleScreen h1{font-size:56px}.menu__preview h1{font-size:40px}
     .button{font-size:18px;padding:13px}.button.button--primary{font-size:20px}
@@ -716,7 +716,7 @@ const sfx = {
 
 /* ============ État du jeu ============ */
 const G = {
-  mode:'menu', players:1, mission:1, lives:3, score:[0,0],
+  mode:'menu', players:1, mission:1, lives:3, score:[0,0], versus:false,
   tanks:[], bullets:[], mines:[], blocks:[], particles:[], tracks:[],
   destroyed:new Set(), bannerT:0, endT:0, paused:false, time:0, freezeT:0,
 };
@@ -796,8 +796,9 @@ function banner(txt, dur=1.6, sub='', kind=''){
 function hud(){
   const intro__enemies=G.tanks.filter(t=>t.alive&&!t.isPlayer).length;
   document.getElementById('hudLeft').innerHTML=`<small>P1</small>${G.score[0]}`;
-  document.getElementById('hudMission').innerHTML=
-    `Mission ${G.mission}&nbsp;&nbsp;<svg width="30" height="17" viewBox="0 0 86 54" style="vertical-align:-2px"><rect x="6" y="34" width="74" height="15" rx="7" fill="#f3e2c2"/><rect x="13" y="22" width="60" height="17" rx="6" fill="#f3e2c2"/><circle cx="43" cy="21" r="14" fill="#f3e2c2"/><rect x="52" y="16" width="32" height="7" rx="3" fill="#f3e2c2"/></svg> × ${intro__enemies}`;
+  document.getElementById('hudMission').innerHTML=G.versus
+    ?`Duel 1 contre 1 — premier à ${VERSUS_TARGET}`
+    :`Mission ${G.mission}&nbsp;&nbsp;<svg width="30" height="17" viewBox="0 0 86 54" style="vertical-align:-2px"><rect x="6" y="34" width="74" height="15" rx="7" fill="#f3e2c2"/><rect x="13" y="22" width="60" height="17" rx="6" fill="#f3e2c2"/><circle cx="43" cy="21" r="14" fill="#f3e2c2"/><rect x="52" y="16" width="32" height="7" rx="3" fill="#f3e2c2"/></svg> × ${intro__enemies}`;
   const r=document.getElementById('hudRight');
   r.style.display=G.players===2?'block':'none';
   r.innerHTML=`<small>P2</small>${G.score[1]}`;
@@ -895,7 +896,7 @@ function showPause(){
     <button class="button" id="pSettings">⚙ Paramètres</button>
     <button class="button" id="pQuit">✕ Quitter vers le menu</button>`);
   document.getElementById('pResume').onclick=()=>{G.paused=false;hideOverlay();};
-  document.getElementById('pRestart').onclick=()=>{G.paused=false;hideOverlay();startMission(true);};
+  document.getElementById('pRestart').onclick=()=>{G.paused=false;hideOverlay();G.versus?versusRound():startMission(true);};
   document.getElementById('pSettings').onclick=showSettings;
   document.getElementById('pQuit').onclick=()=>{G.paused=false;hideOverlay();toMenu();};
 }
@@ -1184,12 +1185,76 @@ function explode(x,z,radius=MINE_RADIUS,visualOnly=false){
   for(const t of G.tanks)
     if(t.alive&&Math.hypot(t.x-x,t.z-z)<radius) killTank(t,null);
 }
+
+/* ============ Duel 1 contre 1 ============ */
+const VERSUS_TARGET=5;
+const VERSUS_LAYOUT=[
+  ['W',0,-4,5,'v'],['W',0,4,5,'v'],
+  ['B',-6,-4,3,'h'],['B',6,4,3,'h'],
+  ['B',-6,4,3,'h'],['B',6,-4,3,'h'],
+  ['W',-10,0,3,'v'],['W',10,0,3,'v'],
+  ['H',0,-7,5,'h'],['H',0,7,5,'h'],
+];
+function startVersus(){
+  G.versus=true; G.players=2; G.score=[0,0]; G.mission=0;
+  document.body.classList.add('is-playing');
+  document.getElementById('menu').style.display='none';
+  hideOverlay();
+  versusRound(true);
+}
+function versusRound(first=false){
+  clearWorld();
+  G.destroyed=new Set(); G.endT=0; G.pending=null; G.paused=false;
+  for(const [kind,x,z,len,dir] of VERSUS_LAYOUT)
+    for(let i=0;i<len;i++)
+      addBlock(kind, x+(dir==='h'?i-(len-1)/2:0), z+(dir==='v'?i-(len-1)/2:0));
+  addTank('player',-12.5,0,true,0);
+  addTank('player2',12.5,0,true,1);
+  for(const t of G.tanks){t.hull=t.playerIdx===0?0:Math.PI;t.turret=t.hull;}
+  G.mode=NET.role==='guest'?'guest':'play';
+  G.introT=1.6;
+  document.getElementById('introTitle').textContent='Duel 1 contre 1';
+  document.getElementById('introEnemies').textContent=
+    `Premier à ${VERSUS_TARGET} points`;
+  document.getElementById('introLives').innerHTML=
+    `<span style="color:#1f7ae0">P1 ${G.score[0]}</span> - <span style="color:#d92b2b">${G.score[1]} P2</span>`;
+  const intro=document.getElementById('intro');
+  intro.style.display='flex'; intro.style.opacity=1;
+  hud();
+}
+function versusKill(t,by){
+  if(by&&by.isPlayer&&by!==t)G.score[by.playerIdx]++;
+  else{const other=G.tanks.find(o=>o.isPlayer&&o!==t);if(other)G.score[other.playerIdx]++;}
+  hud();
+  const winner=G.score[0]>=VERSUS_TARGET?0:G.score[1]>=VERSUS_TARGET?1:-1;
+  G.endT=1.6;
+  if(winner>=0){
+    banner(`Joueur ${winner+1} remporte le duel !`,1.6,
+      `<div class="destroyed__title">Score final</div>`+
+      `<div class="destroyed__score"><small>P1</small>${G.score[0]} <small>P2</small>${G.score[1]}</div>`,
+      'banner--cleared');
+    G.pending=()=>{
+      G.mode='menu';document.body.classList.remove('is-playing');
+      showResults(`Joueur ${winner+1} remporte le duel !`,
+        `Score final - J1 : <b>${G.score[0]}</b> - J2 : <b>${G.score[1]}</b>`);
+      refreshMenu();
+    };
+  }else{
+    banner(`Point pour le joueur ${by&&by.isPlayer?by.playerIdx+1:(t.playerIdx===0?2:1)} !`,1.4,
+      `<div class="destroyed__title">Score</div>`+
+      `<div class="destroyed__score"><small>P1</small>${G.score[0]} <small>P2</small>${G.score[1]}</div>`,
+      'banner--cleared');
+    G.pending=()=>versusRound();
+  }
+}
+
 function killTank(t,by){
   if(!t.alive) return;
   t.alive=false; t.mesh.visible=false;
   if(!t.isPlayer&&t.spawnIdx!==undefined) G.destroyed.add(t.spawnIdx);
-  if(by&&by.isPlayer){G.score[by.playerIdx]++;if(by.playerIdx===0)save.totalKills++;saveProgress();}
   explode(t.x,t.z,1.1);
+  if(G.versus){versusKill(t,by);hud();return;}
+  if(by&&by.isPlayer){G.score[by.playerIdx]++;if(by.playerIdx===0)save.totalKills++;saveProgress();}
   hud(); checkEnd();
 }
 function checkEnd(){
@@ -1647,7 +1712,7 @@ function syncMeshes(){
    une partie et reçoit un code de 4 lettres, le deuxième joueur entre
    le code sur son appareil. L'hôte simule la partie (autoritaire),
    l'invité envoie ses commandes et reçoit l'état du jeu. */
-const NET={role:null,peer:null,conn:null,code:'',
+const NET={role:null,peer:null,conn:null,code:'',versus:false,
   remote:{mx:0,mz:0,aim:null,shoot:false,mine:false},
   sendT:0,inputT:0};
 function makeRoomCode(){
@@ -1677,14 +1742,20 @@ function netDisconnected(){
 function showOnlineMenu(){
   document.getElementById('menu').style.display='none';
   showOverlay(`<h2>2 joueurs</h2>
-    <div class="panel__stats">Joue avec un ami sur deux appareils,<br>avec un code de partie.</div>
-    <button class="button button--primary" id="netCreate">Créer une partie</button>
-    <button class="button" id="netJoin">Rejoindre avec un code</button>
-    <button class="button" id="netLocal">2 joueurs sur le même écran</button>
+    <div class="panel__stats">En coopération contre les chars ennemis,<br>ou en duel 1 contre 1.</div>
+    <button class="button button--primary" id="netCreate">Coop : créer une partie</button>
+    <button class="button" id="netJoin">Coop : rejoindre avec un code</button>
+    <button class="button button--primary" id="netVersusCreate">Duel 1v1 : inviter un pote</button>
+    <button class="button" id="netVersusJoin">Duel 1v1 : rejoindre avec un code</button>
+    <button class="button" id="netLocal">Coop sur le même écran</button>
+    <button class="button" id="netLocalVersus">Duel 1v1 sur le même écran</button>
     <button class="button" id="netBack">Retour</button>`);
-  document.getElementById('netCreate').onclick=hostOnline;
-  document.getElementById('netJoin').onclick=joinOnlineForm;
+  document.getElementById('netCreate').onclick=()=>hostOnline(false);
+  document.getElementById('netJoin').onclick=()=>joinOnlineForm(false);
+  document.getElementById('netVersusCreate').onclick=()=>hostOnline(true);
+  document.getElementById('netVersusJoin').onclick=()=>joinOnlineForm(true);
   document.getElementById('netLocal').onclick=()=>{hideOverlay();startGame(2);};
+  document.getElementById('netLocalVersus').onclick=()=>{hideOverlay();startVersus();};
   document.getElementById('netBack').onclick=()=>{hideOverlay();
     document.getElementById('menu').style.display='flex';refreshMenu();};
 }
@@ -1695,11 +1766,12 @@ function peerUnavailable(){
     <button class="button" id="netBack">Retour</button>`);
   document.getElementById('netBack').onclick=showOnlineMenu;
 }
-function hostOnline(){
+function hostOnline(versus=false){
+  NET.versus=versus;
   if(typeof Peer==='undefined'){peerUnavailable();return;}
   netReset();
   NET.role='host'; NET.code=makeRoomCode();
-  showOverlay(`<h2>Ta partie</h2>
+  showOverlay(`<h2>${versus?'Ton duel 1v1':'Ta partie'}</h2>
     <div class="panel__stats">Donne ce code au deuxième joueur :</div>
     <div class="panel__code">${NET.code}</div>
     <div class="panel__stats" id="netStatus">En attente du deuxième joueur…</div>
@@ -1707,7 +1779,7 @@ function hostOnline(){
   document.getElementById('netCancel').onclick=()=>{netReset();showOnlineMenu();};
   NET.peer=new Peer('chars-'+NET.code);
   NET.peer.on('error',err=>{
-    if(err&&err.type==='unavailable-id'){hostOnline();return;}
+    if(err&&err.type==='unavailable-id'){hostOnline(NET.versus);return;}
     const st=document.getElementById('netStatus');
     if(st)st.textContent='Erreur de connexion, réessaie.';
   });
@@ -1716,22 +1788,23 @@ function hostOnline(){
     NET.conn=conn;
     conn.on('open',()=>{
       hideOverlay();
-      G.players=2;G.mission=1;G.lives=3;G.score=[0,0];
-      document.body.classList.add('is-playing');
-      startMission();
+      if(NET.versus){startVersus();}
+      else{G.players=2;G.mission=1;G.lives=3;G.score=[0,0];G.versus=false;
+        document.body.classList.add('is-playing');startMission();}
       banner('Joueur 2 connecté !',1.4);
     });
     conn.on('data',data=>{
       if(!data)return;
       if(data.type==='input')NET.remote=data.input;
       else if(data.type==='pause')togglePause();
-      else if(data.type==='restart'&&G.mode==='menu'){hideOverlay();startGame(2);}
+      else if(data.type==='restart'&&G.mode==='menu'){hideOverlay();NET.versus?startVersus():startGame(2);}
     });
     conn.on('close',()=>{if(NET.role==='host'&&G.mode==='play')netDisconnected();});
   });
 }
-function joinOnlineForm(){
-  showOverlay(`<h2>Rejoindre</h2>
+function joinOnlineForm(versus=false){
+  NET.versus=versus;
+  showOverlay(`<h2>${versus?'Rejoindre le duel':'Rejoindre'}</h2>
     <div class="panel__stats">Entre le code de la partie :</div>
     <input class="panel__code-input" id="netCode" maxlength="4" placeholder="ABCD"
       autocomplete="off" autocapitalize="characters">
@@ -1795,7 +1868,7 @@ function joinOnline(code){
 /* État envoyé par l'hôte ~20 fois par seconde */
 function netSnapshot(){
   return {
-    mission:G.mission,score:G.score,mode:G.mode,paused:G.paused,
+    mission:G.mission,score:G.score,mode:G.mode,paused:G.paused,versus:G.versus,
     tanks:G.tanks.map(t=>({type:t.type,x:t.x,z:t.z,hull:t.hull,turret:t.turret,
       alive:t.alive,isPlayer:t.isPlayer,playerIdx:t.playerIdx,poofed:!!t.poofed})),
     bullets:G.bullets.filter(b=>!b.dead).map(b=>({x:b.x,z:b.z,vx:b.vx,vz:b.vz,rocket:b.rocket})),
@@ -1804,9 +1877,10 @@ function netSnapshot(){
   };
 }
 function netApplyState(st){
-  if(st.mission!==G.mission||G.tanks.length!==st.tanks.length){
-    G.players=2;G.mission=st.mission;G.score=st.score.slice();
-    startMission();
+  if(st.versus!==G.versus||st.mission!==G.mission||G.tanks.length!==st.tanks.length){
+    G.players=2;G.score=st.score.slice();
+    if(st.versus){G.versus=true;versusRound();}
+    else{G.versus=false;G.mission=st.mission;startMission();}
     G.mode='guest';
   }
   G.score=st.score.slice(); G.paused=st.paused;

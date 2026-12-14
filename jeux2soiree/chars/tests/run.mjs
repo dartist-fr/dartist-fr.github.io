@@ -10,7 +10,7 @@ const html = readFileSync(join(here, '..', 'index.html'), 'utf8');
 let code = html.match(/<script type="module">([\s\S]*?)<\/script>/)[1];
 code = code.replace("import * as THREE from 'three';", 'const THREE = globalThis.__THREE;');
 code += `\nglobalThis.__T = {G,TYPES,MISSIONS,save,step,startGame,startMission,fire,layMine,
-  explode,killTank,compositionFor,medalFor,shotHits,findRicochet,losBlocked,ARENA,STEP,saveProgress,gameOver,layoutFor,moveTank,tankFree,TANK_R,NET,makeRoomCode,netSnapshot,netApplyState};`;
+  explode,killTank,compositionFor,medalFor,shotHits,findRicochet,losBlocked,ARENA,STEP,saveProgress,gameOver,layoutFor,moveTank,tankFree,TANK_R,NET,makeRoomCode,netSnapshot,netApplyState,startVersus,versusRound};`;
 writeFileSync(join(here, '.game-under-test.mjs'), code);
 
 /* ---------- Stubs ---------- */
@@ -290,6 +290,18 @@ ok('Premières apparitions documentées',
   [T.TYPES.brown.first,T.TYPES.grey.first,T.TYPES.teal.first,T.TYPES.yellow.first,
    T.TYPES.pink.first,T.TYPES.green.first,T.TYPES.purple.first,T.TYPES.white.first,
    T.TYPES.black.first].join()==='1,2,5,8,10,12,15,20,50');
+
+/* Duel 1 contre 1 */
+T.startVersus(); run(2);
+ok('Duel : 2 joueurs face a face, aucun ennemi',
+  G.versus===true&&G.tanks.length===2&&G.tanks.every(x=>x.isPlayer));
+T.killTank(G.tanks[1],G.tanks[0]); run(2.2);
+ok('Duel : point pour J1 et nouvelle manche',
+  G.score[0]===1&&G.tanks.every(x=>x.alive));
+G.score=[4,0];
+T.killTank(G.tanks[1],G.tanks[0]); run(2.2);
+ok('Duel : premier a 5 remporte le duel', G.mode==='menu');
+G.versus=false;
 
 /* Performance simulation */
 G.mission=19; T.startMission();
