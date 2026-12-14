@@ -278,6 +278,19 @@ ok('Invité : le char J2 suit la position reçue',
   Math.abs(guestTank.x-(-5))<.6&&Math.abs(guestTank.z-2)<.6);
 T.NET.role=null;
 
+/* Vitesses relatives documentées */
+ok('Vitesses : immobile < lente < normale < rapide < très rapide',
+  T.TYPES.brown.speed===0&&T.TYPES.green.speed===0&&
+  T.TYPES.grey.speed<T.TYPES.player.speed&&
+  T.TYPES.pink.speed===T.TYPES.player.speed&&
+  T.TYPES.yellow.speed>T.TYPES.player.speed&&
+  T.TYPES.purple.speed===T.TYPES.yellow.speed&&
+  T.TYPES.black.speed>T.TYPES.purple.speed);
+ok('Premières apparitions documentées',
+  [T.TYPES.brown.first,T.TYPES.grey.first,T.TYPES.teal.first,T.TYPES.yellow.first,
+   T.TYPES.pink.first,T.TYPES.green.first,T.TYPES.purple.first,T.TYPES.white.first,
+   T.TYPES.black.first].join()==='1,2,5,8,10,12,15,20,50');
+
 /* Performance simulation */
 G.mission=19; T.startMission();
 const t0=performance.now(); run(60); const ms=performance.now()-t0;

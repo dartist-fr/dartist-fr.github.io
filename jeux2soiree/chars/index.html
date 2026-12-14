@@ -14,9 +14,10 @@
   .hud{position:fixed;left:0;right:0;bottom:10px;display:flex;align-items:flex-end;
     justify-content:space-between;padding:0 14px;pointer-events:none;z-index:5}
   #hudLeft{background:linear-gradient(180deg,#ffffff,#dceefb);border:3px solid #5aa7dd;
-    border-radius:14px;padding:4px 16px 6px;font-weight:900;font-size:22px;color:#1c6ea8;
-    box-shadow:0 3px 8px rgba(90,60,20,.35);min-width:92px;text-align:center;line-height:1.05}
-  #hudLeft small{display:block;font-size:12px;letter-spacing:2px;color:#5aa7dd}
+    border-radius:999px;padding:5px 22px 7px;font-weight:900;font-size:26px;color:#1c9bd8;
+    box-shadow:0 3px 8px rgba(90,60,20,.35);min-width:128px;text-align:center;line-height:1.05}
+  #hudLeft small{font-size:15px;letter-spacing:1px;color:#5aa7dd;margin-right:10px;
+    vertical-align:3px}
   #hudMission{background:linear-gradient(180deg,#c0392b,#96281b);border:2px solid #e8b64c;
     border-radius:8px;padding:7px 34px;font-weight:900;font-size:19px;color:#ffe9b0;
     letter-spacing:.5px;box-shadow:0 3px 8px rgba(90,60,20,.4);text-shadow:0 1px 2px rgba(0,0,0,.4)}
@@ -30,9 +31,15 @@
   #bannerText{font-size:64px;font-weight:900;color:#fff3d6;letter-spacing:1px;opacity:0;
     text-shadow:0 3px 0 #d35400,0 5px 0 rgba(160,60,0,.55),0 10px 22px rgba(90,40,0,.45);
     transition:opacity .18s,transform .18s;transform:scale(.8)}
-  #bannerSub{background:rgba(255,255,255,.96);border:3px solid #bcd9ea;border-radius:16px;
-    padding:10px 30px;font-size:22px;font-weight:900;color:#1c6ea8;opacity:0;transition:opacity .18s;
-    box-shadow:0 6px 18px rgba(90,60,20,.3)}
+  #bannerSub{background:linear-gradient(180deg,#ffffff,#e8eef2);border:3px solid #9fb6c4;
+    border-radius:18px;padding:12px 44px 16px;opacity:0;transition:opacity .18s;
+    box-shadow:0 8px 22px rgba(90,60,20,.35);text-align:center}
+  #bannerSub .destroyedTitle{font-size:26px;font-weight:900;color:#4d4d4d;letter-spacing:.5px}
+  #bannerSub .destroyedScore{font-size:44px;font-weight:900;color:#1c9bd8;line-height:1.1}
+  #bannerSub .destroyedScore small{font-size:24px;margin-right:18px}
+  #banner.cleared #bannerText{width:100%;text-align:center;padding:14px 0;
+    background:linear-gradient(180deg,rgba(255,250,220,.82),rgba(245,230,180,.78));
+    color:#f7b500;text-shadow:0 2px 0 #7a4d00,0 0 3px #7a4d00,0 6px 16px rgba(90,50,0,.35)}
   /* Écran d'intro de mission : fond crème, bandeau rouge, vies */
   #intro{position:fixed;inset:0;z-index:9;display:none;flex-direction:column;align-items:center;
     justify-content:center;pointer-events:none;
@@ -51,13 +58,21 @@
   #intro .lives{margin-top:44px;font-size:40px;font-weight:900;color:#1c6ea8;
     text-shadow:0 2px 0 #fff}
   /* Menu principal : écran blanc type Wii Play, boutons pilule */
-  #titleScreen{position:fixed;inset:0;z-index:12;display:flex;flex-direction:column;
-    background:linear-gradient(180deg,#ffffff 0%,#f2f7fa 78%,#e3edf2 100%);cursor:pointer}
+  #titleScreen{position:fixed;inset:0;z-index:12;display:flex;flex-direction:column;cursor:pointer;
+    background:
+      repeating-linear-gradient(0deg,rgba(150,110,55,.20) 0 2px,transparent 2px 92px),
+      repeating-linear-gradient(90deg,rgba(150,110,55,.10) 0 2px,transparent 2px 240px),
+      linear-gradient(180deg,#f4e3b2,#ecd9a8 60%,#e2c98d)}
   #titleScreen .center{flex:1;display:flex;flex-direction:column;align-items:center;
     justify-content:center;gap:10px;padding:20px}
-  #titleScreen h1{font-size:92px;color:#4d4d4d;letter-spacing:2px}
-  #titleScreen h1 b{color:#1c9bd8;font-weight:900}
-  #titleScreen .press{margin-top:26px;font-size:24px;font-weight:700;color:#888;
+  #titleScreen .band{width:100%;background:linear-gradient(180deg,#c0392b,#9b2c1e);
+    border-top:5px solid #e8b64c;border-bottom:5px solid #e8b64c;padding:26px 10px 30px;
+    text-align:center;box-shadow:0 8px 26px rgba(90,40,0,.3)}
+  #titleScreen h1{font-size:92px;color:#ffe9b0;letter-spacing:3px;
+    text-shadow:0 4px 0 rgba(90,20,0,.55)}
+  #titleScreen h1 b{color:#ffe9b0;font-weight:900}
+  #titleScreen .press{margin-top:34px;font-size:26px;font-weight:900;color:#7a5c33;
+    text-shadow:0 1px 0 rgba(255,250,230,.8);
     animation:blink 1.6s ease-in-out infinite}
   @keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
   .wiiBar{height:74px;background:linear-gradient(180deg,#f7f7f7,#dcdcdc);
@@ -67,16 +82,24 @@
     padding:9px 34px;font-family:inherit;font-weight:800;font-size:17px;cursor:pointer}
   .wiiBar .pillBtn:hover{border-color:#35a6dd;background:#eaf6fd}
   #menu{position:fixed;inset:0;z-index:10;display:none;flex-direction:column;
-    background:linear-gradient(180deg,#ffffff 0%,#f2f7fa 78%,#e3edf2 100%)}
+    background:
+      repeating-linear-gradient(0deg,rgba(150,110,55,.20) 0 2px,transparent 2px 92px),
+      repeating-linear-gradient(90deg,rgba(150,110,55,.10) 0 2px,transparent 2px 240px),
+      linear-gradient(180deg,#f4e3b2,#ecd9a8 60%,#e2c98d)}
   #menu .main{flex:1;display:flex;align-items:center;justify-content:center;gap:44px;
     padding:22px;overflow:auto;flex-wrap:wrap}
   .preview{width:400px;max-width:92vw;text-align:center}
   .preview .frame{background:#ecd9a8;border:10px solid #dcbd82;border-radius:8px;
     box-shadow:0 10px 28px rgba(80,70,50,.25);padding:14px}
-  .preview h1{font-size:54px;color:#4d4d4d;letter-spacing:1px;margin:14px 0 2px}
-  .preview h1 b{color:#1c9bd8}
-  .preview .sub{color:#888;font-weight:700;font-size:17px}
-  #records{margin-top:14px;font-size:15.5px;color:#777;font-weight:700;line-height:1.55}
+  .preview .nameBand{background:linear-gradient(180deg,#c0392b,#9b2c1e);
+    border:3px solid #e8b64c;border-radius:14px;padding:8px 10px 12px;margin-top:16px;
+    box-shadow:0 6px 18px rgba(90,40,0,.3)}
+  .preview h1{font-size:50px;color:#ffe9b0;letter-spacing:2px;margin:0;
+    text-shadow:0 3px 0 rgba(90,20,0,.55)}
+  .preview h1 b{color:#ffe9b0}
+  .preview .sub{color:#ffe9b0;font-weight:800;font-size:16px}
+  #records{margin-top:14px;font-size:15.5px;color:#7a5c33;font-weight:800;line-height:1.55;
+    background:rgba(255,255,255,.78);border:2px solid #d7c48d;border-radius:14px;padding:10px 14px}
   .options{width:420px;max-width:94vw}
   .btn{display:flex;align-items:center;gap:16px;width:100%;margin:12px 0;padding:17px 26px;
     border-radius:999px;border:3px solid #b9d9ea;
@@ -215,8 +238,8 @@
             <circle cx="172" cy="96" r="4"/><circle cx="194" cy="96" r="4"/><circle cx="216" cy="96" r="4"/></g>
         </svg>
       </div>
-      <h1>CHARS <b>!</b></h1>
-      <div class="sub">Détruis tous les chars ennemis de chaque mission.</div>
+      <div class="nameBand"><h1>CHARS <b>!</b></h1>
+      <div class="sub">Détruis tous les chars ennemis de chaque mission.</div></div>
       <div id="records"></div>
     </div>
     <div class="options">
@@ -300,21 +323,36 @@ function medalFor(completedMission){
 const ARENA = { w: 30, h: 19 };            // unités monde
 const STEP = 1 / 120;                       // pas fixe déterministe
 const TANK_R = 0.55;
-const BULLET_SPEED = 9.5, ROCKET_SPEED = 18;
+const BULLET_SPEED = 9.5, ROCKET_SPEED = 20;
 const MINE_TIME = 10, MINE_RADIUS = 1.7;
 
+/* Table des chars (données documentées de l'original : première
+   apparition, vitesse, obus simultanés, ricochets, mines, projectile,
+   intelligence). Vitesses relatives : immobile 0, lente, normale,
+   rapide, très rapide. Obus lents pour tous sauf roquettes
+   (turquoise, vert, noir). */
 const TYPES = {
-  player:{color:0x1f7ae0,speed:4.4,bullets:5,bounces:1,mines:2,rocket:false,fireCd:.16,turret:14},
-  player2:{color:0xd92b2b,speed:4.4,bullets:5,bounces:1,mines:2,rocket:false,fireCd:.16,turret:14},
-  brown :{color:0xa87c4f,speed:0,  bullets:1,bounces:1,mines:0,rocket:false,fireCd:1.6,turret:.7, ai:'fixed-random'},
-  grey  :{color:0x9aa0a6,speed:2.0,bullets:1,bounces:1,mines:0,rocket:false,fireCd:1.5,turret:1.1,ai:'wander'},
-  teal  :{color:0x159a8c,speed:2.1,bullets:1,bounces:0,mines:0,rocket:true, fireCd:1.7,turret:2.6,ai:'defensive'},
-  yellow:{color:0xf2c41c,speed:4.6,bullets:1,bounces:1,mines:4,rocket:false,fireCd:2.2,turret:1.2,ai:'miner'},
-  pink  :{color:0xe84a7a,speed:3.4,bullets:3,bounces:1,mines:0,rocket:false,fireCd:.55,turret:2.4,ai:'offensive'},
-  green :{color:0x3fae3a,speed:0,  bullets:2,bounces:2,mines:0,rocket:true, fireCd:2.0,turret:3.2,ai:'sniper'},
-  purple:{color:0x7d3fc4,speed:4.5,bullets:5,bounces:1,mines:2,rocket:false,fireCd:.34,turret:3.0,ai:'offensive'},
-  white :{color:0xf4f4f4,speed:3.4,bullets:5,bounces:1,mines:2,rocket:false,fireCd:.4, turret:2.6,ai:'offensive',invisible:true},
-  black :{color:0x2b2b30,speed:5.6,bullets:2,bounces:0,mines:2,rocket:true, fireCd:.8, turret:4.2,ai:'defensive',lead:true},
+  // Joueur : vitesse normale, 5 obus lents (1 ricochet), 2 mines
+  player:{color:0x1f7ae0,speed:4.2,bullets:5,bounces:1,mines:2,rocket:false,fireCd:.16,first:1},
+  player2:{color:0xd92b2b,speed:4.2,bullets:5,bounces:1,mines:2,rocket:false,fireCd:.16,first:1},
+  // Brun (m.1) : immobile, 1 obus, tourelle cherche au hasard
+  brown :{color:0xa87c4f,speed:0,  bullets:1,bounces:1,mines:0,rocket:false,fireCd:1.7,first:1, ai:'fixed-random'},
+  // Gris (m.2) : lent, 1 obus, déplacement indifférent, tourelle suit mollement
+  grey  :{color:0x9aa0a6,speed:2.1,bullets:1,bounces:1,mines:0,rocket:false,fireCd:1.6,first:2, ai:'wander'},
+  // Turquoise (m.5) : lent, 1 roquette sans ricochet, défensif, vise la position actuelle
+  teal  :{color:0x159a8c,speed:2.1,bullets:1,bounces:0,mines:0,rocket:true, fireCd:1.8,first:5, ai:'defensive'},
+  // Jaune (m.8) : rapide, 1 obus, 4 mines posées en permanence, évite les mines
+  yellow:{color:0xf2c41c,speed:5.2,bullets:1,bounces:1,mines:4,rocket:false,fireCd:2.4,first:8, ai:'miner'},
+  // Rose/rouge (m.10) : normal, 3 obus, offensif, cherche le joueur
+  pink  :{color:0xe84a7a,speed:4.2,bullets:3,bounces:1,mines:0,rocket:false,fireCd:.55,first:10,ai:'offensive'},
+  // Vert (m.12) : immobile, 2 roquettes à 2 ricochets, calcule les ricochets
+  green :{color:0x3fae3a,speed:0,  bullets:2,bounces:2,mines:0,rocket:true, fireCd:2.1,first:12,ai:'sniper'},
+  // Violet (m.15) : rapide, 5 obus, 2 mines, offensif si ligne de vue, coordonné
+  purple:{color:0x7d3fc4,speed:5.2,bullets:5,bounces:1,mines:2,rocket:false,fireCd:.34,first:15,ai:'offensive-los'},
+  // Blanc (m.20) : normal, 5 obus, 2 mines, invisible après le départ, traces lourdes
+  white :{color:0xf4f4f4,speed:4.2,bullets:5,bounces:1,mines:2,rocket:false,fireCd:.4, first:20,ai:'offensive',invisible:true},
+  // Noir (m.50) : très rapide, 2 roquettes sans ricochet, 2 mines, vise la position future, fuit les tirs
+  black :{color:0x2b2b30,speed:6.4,bullets:2,bounces:0,mines:2,rocket:true, fireCd:.85,first:50,ai:'defensive',lead:true},
 };
 
 /* Compositions des missions 1-20 (relevé approximatif, à valider mission par mission) */
@@ -497,6 +535,14 @@ const corkTex=canvasTex(256,(g,s)=>{
   g.strokeStyle='rgba(105,65,40,.7)';g.lineWidth=7;g.strokeRect(0,0,s,s);
   g.strokeStyle='rgba(255,230,200,.55)';g.lineWidth=3;g.strokeRect(7,7,s-14,s-14);
 });
+const trackTex=canvasTex(128,(g,s)=>{
+  g.clearRect(0,0,s,s);
+  g.fillStyle='rgba(122,96,58,.9)';
+  for(const y of [18,s-30])for(let x=6;x<s;x+=18){
+    g.beginPath();g.ellipse(x,y,6,4.5,0,0,7);g.fill();
+  }
+});
+trackTex.wrapS=trackTex.wrapT=THREE.ClampToEdgeWrapping;
 const frameTex=canvasTex(256,(g,s)=>{
   woodGrain(g,s,'#dcbd82','135,95,45','255,240,195');
   g.strokeStyle='rgba(115,80,38,.55)';g.lineWidth=5;g.strokeRect(0,0,s,s);
@@ -539,12 +585,12 @@ const GEO={
   debris:new THREE.BoxGeometry(.16,.16,.16),
   smoke:new THREE.SphereGeometry(.4,12,10),
   trail:new THREE.SphereGeometry(.13,8,7),
-  track:new THREE.PlaneGeometry(.85,.5),
+  track:new THREE.PlaneGeometry(1.05,.62),
 };
 const MAT={
   bullet:new THREE.MeshStandardMaterial({color:0x2e2e33,roughness:.4}),
   rocket:new THREE.MeshStandardMaterial({color:0xff7b2e,emissive:0xff5500,emissiveIntensity:.9,roughness:.4}),
-  debris:[0xffa02e,0xff5a2e,0x555555].map(c=>mat(c)),
+  debris:[0xffc46a,0xff7b4a,0x8a6a4a].map(c=>mat(c)),
 };
 function capEffects(){
   while(G.particles.length>240){const p=G.particles.shift();worldGroup.remove(p.mesh);}
@@ -728,19 +774,20 @@ btnMine.addEventListener('pointercancel',()=>touch.mine=false);
 document.getElementById('btnPause').addEventListener('click',()=>togglePause());
 addEventListener('touchmove',e=>{if(document.body.classList.contains('playing'))e.preventDefault();},{passive:false});
 
-function banner(txt, dur=1.6, sub=''){
-  if(NET.role==='host')netSend({type:'banner',txt,dur,sub});
+function banner(txt, dur=1.6, sub='', kind=''){
+  document.getElementById('banner').className=kind;
+  if(NET.role==='host')netSend({type:'banner',txt,dur,sub,kind});
   const el=document.getElementById('bannerText');
   el.textContent=txt; el.style.opacity=1; el.style.transform='scale(1)';
   const sb=document.getElementById('bannerSub');
-  sb.textContent=sub; sb.style.opacity=sub?1:0;
+  sb.innerHTML=sub; sb.style.opacity=sub?1:0;
   G.bannerT=dur;
 }
 function hud(){
   const enemies=G.tanks.filter(t=>t.alive&&!t.isPlayer).length;
   document.getElementById('hudLeft').innerHTML=`<small>P1</small>${G.score[0]}`;
-  document.getElementById('hudMission').textContent=
-    `Mission ${G.mission}   🛡️ × ${enemies}`;
+  document.getElementById('hudMission').innerHTML=
+    `Mission ${G.mission}&nbsp;&nbsp;<svg width="30" height="17" viewBox="0 0 86 54" style="vertical-align:-2px"><rect x="6" y="34" width="74" height="15" rx="7" fill="#f3e2c2"/><rect x="13" y="22" width="60" height="17" rx="6" fill="#f3e2c2"/><circle cx="43" cy="21" r="14" fill="#f3e2c2"/><rect x="52" y="16" width="32" height="7" rx="3" fill="#f3e2c2"/></svg> × ${enemies}`;
   const r=document.getElementById('hudRight');
   r.style.display=G.players===2?'block':'none';
   r.innerHTML=`<small>P2</small>${G.score[1]}`;
@@ -1113,7 +1160,7 @@ function explode(x,z,radius=MINE_RADIUS,visualOnly=false){
   }
   for(let i=0;i<9;i++){
     const m=new THREE.Mesh(GEO.smoke,
-      new THREE.MeshStandardMaterial({color:0x8d9299,transparent:true,opacity:.55,roughness:1}));
+      new THREE.MeshStandardMaterial({color:0x9a5a4a,transparent:true,opacity:.6,roughness:1}));
     m.position.set(x+(Math.random()-.5)*.8,.7+Math.random()*.5,z+(Math.random()-.5)*.8);
     worldGroup.add(m);
     G.particles.push({mesh:m,vx:(Math.random()-.5)*1.4,vy:1.6+Math.random()*1.4,
@@ -1179,7 +1226,10 @@ function checkEnd(){
       if(G.players===1&&done%5===0)banner('Vie supplémentaire !',1.6);
       startMission();
     };
-    banner('Mission accomplie !',1.4,`Chars détruits : ${G.score[0]}`);
+    banner('Mission accomplie !',1.6,
+      `<div class="destroyedTitle">Chars détruits</div>`+
+      `<div class="destroyedScore"><small>P1</small>${G.score[0]}`+
+      (G.players===2?` <small>P2</small>${G.score[1]}`:'')+`</div>`,'cleared');
   } else if(playersAlive===0){
     G.endT=1.6;
     if(G.players===1){
@@ -1307,7 +1357,7 @@ function enemyAI(t,dt){
       gx=t.x+(t.x-dangerMine.x)*2; gz=t.z+(t.z-dangerMine.z)*2;
     }else if(dangerBullet&&['defensive','offensive'].includes(t.ai)){
       gx=t.x-bulletPerp(dangerBullet).x*3; gz=t.z-bulletPerp(dangerBullet).z*3;
-    }else if(t.ai==='offensive'&&clear&&dist>4.5){ gx=p.x;gz=p.z; }
+    }else if((t.ai==='offensive'||t.ai==='offensive-los')&&clear&&dist>4.5){ gx=p.x;gz=p.z; }
     else if(t.ai==='defensive'&&clear&&dist<6){ gx=t.x+(t.x-p.x);gz=t.z+(t.z-p.z); }
     else{
       if(!t.wp||t.wpT<=0||Math.hypot(t.wp.x-t.x,t.wp.z-t.z)<.8){
@@ -1328,7 +1378,7 @@ function enemyAI(t,dt){
     t.turret+=Math.sin(G.time*.6+t.seed)*dt*.9;
     const a=Math.atan2(p.z-t.z,p.x-t.x);
     wantFire=clear&&Math.abs(angDiff(t.turret,a))<.09;
-  }else if(t.ai==='sniper'||(t.ai==='offensive'&&t.bounces>0&&!clear)){
+  }else if(t.ai==='sniper'||((t.ai==='offensive'||t.ai==='offensive-los')&&t.bounces>0&&!clear)){
     if(!t.aimCache||G.time-t.aimCache.at>.35){
       const a=findRicochet(t,{x:px,z:pz});
       t.aimCache={a,at:G.time};
@@ -1491,7 +1541,7 @@ function step(dt){
     if(!t.alive)continue;
     t.age+=dt; t.cool-=dt;
     if(t.invisible&&!t.poofed&&t.age>1.3){
-      t.poofed=true;beep(980,.18,'sine',.05,-500);
+      t.poofed=true;beep(t.ai==='offensive'?1180:620,.2,'sine',.05,t.ai==='offensive'?-300:200);
       for(const m of t.mesh.userData.mats)m.opacity=.10;
       for(let i=0;i<10;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.22,10,8),
         new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.8}));
@@ -1506,7 +1556,9 @@ function step(dt){
     if(Math.hypot(t.vx,t.vz)>.4&&t.trackT<=0){
       t.trackT=.14;
       const m=new THREE.Mesh(GEO.track,
-        new THREE.MeshBasicMaterial({color:0x8a7a5c,transparent:true,opacity:t.invisible?.75:.4}));
+        new THREE.MeshBasicMaterial({map:trackTex,transparent:true,
+          opacity:t.invisible?.9:.5,depthWrite:false}));
+      if(t.invisible)m.scale.setScalar(1.25);
       m.rotation.x=-Math.PI/2; m.rotation.z=-t.hull;
       m.position.set(t.x,.02,t.z); worldGroup.add(m);
       G.tracks.push({mesh:m,life:t.invisible?5:2.6});
@@ -1713,7 +1765,7 @@ function joinOnline(code){
     conn.on('data',data=>{
       if(!data)return;
       if(data.type==='state')netApplyState(data.state);
-      else if(data.type==='banner')banner(data.txt,data.dur,data.sub||'');
+      else if(data.type==='banner')banner(data.txt,data.dur,data.sub||'',data.kind||'');
       else if(data.type==='boom')explode(data.x,data.z,data.radius,true);
       else if(data.type==='results'){
         showOverlay(`<h2>${data.title}</h2>
