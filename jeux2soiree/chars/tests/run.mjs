@@ -303,6 +303,12 @@ T.killTank(G.tanks[1],G.tanks[0]); run(2.2);
 ok('Duel : premier a 5 remporte le duel', G.mode==='menu');
 G.versus=false;
 
+/* Classes d'état CSS : aucun sélecteur sur les anciens noms du refactoring */
+ok('CSS : états is-playing/is-touch, aucun .playing/.touch périmé',
+  html.includes('body:not(.is-playing) #help')&&
+  html.includes('body.is-touch.is-playing #touchUI')&&
+  !/body(?::not)?\(\.(?:playing|touch)\)|body\.(?:playing|touch)[\s{]/.test(html));
+
 /* Performance simulation */
 G.mission=19; T.startMission();
 const t0=performance.now(); run(60); const ms=performance.now()-t0;
