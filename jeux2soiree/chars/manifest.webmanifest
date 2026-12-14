@@ -1,0 +1,14 @@
+{
+  "name": "Chars !",
+  "short_name": "Chars !",
+  "description": "Bataille de chars en arène bois : 100 missions, coop et duel 1v1 en ligne par code.",
+  "start_url": ".",
+  "scope": ".",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0b0616",
+  "theme_color": "#0b0616",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

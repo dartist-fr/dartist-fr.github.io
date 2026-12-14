@@ -6,6 +6,12 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Chars ! — Bataille de chars en arène</title>
+<meta name="description" content="Chars ! : bataille de chars en arène bois, 100 missions, coop et duel 1v1 en ligne par code.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
 <style>
   /* ===== Design tokens ===== */
   :root{
@@ -195,8 +201,71 @@
     background:rgba(255,255,255,.85);border:2px solid #e2cf96;border-radius:999px;padding:5px 18px;
     font-size:13.5px;font-weight:700;color:var(--color-wood-text);white-space:nowrap}
   body:not(.is-playing) #help{display:none}
+
+  /* ===== Menus : direction artistique jeux2soiree (arcade neon) ===== */
+  :root{
+    --arcade-bg:#0b0616; --arcade-panel:#140a26;
+    --arcade-text:#f3e9ff; --arcade-muted:#9d8bc4;
+    --neon-pink:#ff2e88; --neon-cyan:#22e6ff; --neon-yellow:#ffe14d;
+    --neon-green:#4dffa6; --neon-purple:#a855f7;
+    --font-display:'Press Start 2P',monospace;
+    --font-arcade:'VT323',monospace;
+    --arcade-bg-img:
+      linear-gradient(rgba(124,58,237,.12) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(124,58,237,.12) 1px,transparent 1px),
+      radial-gradient(ellipse at 50% -10%,#2a1152 0%,var(--arcade-bg) 62%);
+  }
+  #titleScreen,#menu{background:var(--arcade-bg-img);background-size:44px 44px,44px 44px,100% 100%;
+    color:var(--arcade-text);font-family:var(--font-arcade)}
+  #titleScreen h1{font-family:var(--font-display);color:var(--neon-yellow);
+    text-shadow:0 0 18px rgba(255,225,77,.55),4px 4px 0 var(--neon-pink)}
+  #titleScreen h1 b{color:var(--neon-yellow)}
+  #titleScreen .title__press{color:var(--neon-cyan);font-family:var(--font-display);
+    font-size:clamp(.8rem,2.6vw,1.1rem);text-shadow:0 0 12px rgba(34,230,255,.7)}
+  .screen__bar{background:rgba(20,10,38,.92);color:var(--arcade-muted);
+    border-top:2px solid var(--neon-purple);font-family:var(--font-arcade);font-size:20px}
+  .screen__bar-button{background:transparent;color:var(--neon-cyan);
+    border:2px solid var(--neon-cyan);font-family:var(--font-arcade)}
+  .menu__preview .preview__band{background:var(--arcade-panel);
+    border:3px solid var(--neon-pink);box-shadow:0 0 22px rgba(255,46,136,.35)}
+  .menu__preview h1{font-family:var(--font-display);color:var(--neon-yellow);
+    text-shadow:3px 3px 0 var(--neon-pink)}
+  .menu__preview h1 b{color:var(--neon-yellow)}
+  .menu__preview .preview__subtitle{color:var(--arcade-text);font-size:21px}
+  #records{background:rgba(20,10,38,.88);border:2px solid var(--neon-purple);
+    color:var(--arcade-text);font-size:20px}
+  .button{background:var(--arcade-panel);color:var(--arcade-text);
+    border:3px solid var(--neon-cyan);border-radius:10px;
+    font-family:var(--font-arcade);font-size:26px;
+    box-shadow:0 0 14px rgba(34,230,255,.25)}
+  .button:hover{border-color:var(--neon-yellow);color:var(--neon-yellow);
+    box-shadow:0 0 20px rgba(255,225,77,.4)}
+  .button--primary{border-color:var(--neon-pink);color:#fff;
+    box-shadow:0 0 18px rgba(255,46,136,.45)}
+  .button:focus-visible,.screen__bar-button:focus-visible{
+    outline:3px solid var(--neon-yellow);outline-offset:3px}
+  .panel__keys{color:var(--arcade-muted);font-size:19px}
+  .panel__keys kbd{background:#241145;color:var(--neon-cyan);border:1px solid var(--neon-purple)}
+  #overlay{background:rgba(11,6,22,.78)}
+  .panel__card{background:var(--arcade-panel);color:var(--arcade-text);
+    border:3px solid var(--neon-purple);box-shadow:0 0 30px rgba(168,85,247,.4);
+    font-family:var(--font-arcade)}
+  .panel__card h2{font-family:var(--font-display);color:var(--neon-cyan);
+    font-size:clamp(.95rem,3.4vw,1.35rem);text-shadow:0 0 14px rgba(34,230,255,.6)}
+  .panel__stats{color:var(--arcade-text);font-size:23px}
+  .panel__code{background:#0b0616;border-color:var(--neon-yellow);color:var(--neon-yellow);
+    font-family:var(--font-display);text-shadow:0 0 16px rgba(255,225,77,.6)}
+  .panel__code-input{background:#0b0616;color:var(--neon-cyan);border-color:var(--neon-cyan);
+    font-family:var(--font-display)}
+  .panel__missions button{background:#241145;color:var(--arcade-text);
+    border:2px solid var(--neon-purple);font-family:var(--font-arcade);font-size:20px}
+  .panel__missions button:disabled{opacity:.35}
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important}
+  }
 </style>
 <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+<script src="https://unpkg.com/qrcodejs@1.0.0/qrcode.min.js"></script>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
 </head>
 <body>
@@ -302,7 +371,7 @@ function readSaveRaw(){
   return score(b)>score(a)?Object.assign({},a,b):Object.assign({},b,a);
 }
 const save=Object.assign({bestMission:0,bestScore:0,medal:0,unlocked100:false,
-  sound:true,shadows:true,continueMission:1,continueScore:0,continueLives:3,
+  sound:true,shadows:true,volume:.8,stickSensitivity:1,continueMission:1,continueScore:0,continueLives:3,
   highestMission:1,completedMission:0,totalKills:0},readSaveRaw());
 save.highestMission=Math.max(save.highestMission||1,save.bestMission||0,save.continueMission||1);
 save.completedMission=Math.max(save.completedMission||0,(save.bestMission||1)-1);
@@ -443,8 +512,16 @@ const LAYOUTS = [
   // 20 : arène ouverte des blancs
   [['B',-6,-4,2,'h'],['B',5,-4,2,'h'],['B',-6,4,2,'h'],['B',5,4,2,'h']],
 ];
+function seededRandom(seed){
+  let x=seed*2654435761%4294967296;
+  return ()=>{x=(x*1103515245+12345)%2147483648;return x/2147483648;};
+}
 function layoutFor(mission){
-  return LAYOUTS[(mission-1)%LAYOUTS.length];
+  if(mission<=20)return LAYOUTS[mission-1];
+  if(mission===50)return LAYOUTS[4]; // arene mission 5, documente
+  const allowed=LAYOUTS.map((l,i)=>i).filter(i=>![0,3,4,19].includes(i));
+  const rnd=seededRandom(mission*7+1);
+  return LAYOUTS[allowed[Math.floor(rnd()*allowed.length)]];
 }
 function compositionFor(mission){
   if(mission<=20) return MISSIONS[mission-1].slice();
@@ -459,7 +536,8 @@ function compositionFor(mission){
   const pool=['grey','teal','yellow','pink','green','purple'];
   if(mission>=20)pool.push('white'); if(mission>=50)pool.push('black','purple');
   const n = mission>=91?8:mission>=81?7:mission>=61?6:mission>=34?5:4;
-  return Array.from({length:n},()=>pool[Math.floor(Math.random()*pool.length)]);
+  const rnd=seededRandom(mission*13+5);
+  return Array.from({length:n},()=>pool[Math.floor(rnd()*pool.length)]);
 }
 
 /* ============ Rendu Three.js ============ */
@@ -595,12 +673,15 @@ const GEO={
   debris:new THREE.BoxGeometry(.16,.16,.16),
   smoke:new THREE.SphereGeometry(.4,12,10),
   trail:new THREE.SphereGeometry(.13,8,7),
+  mineBase:new THREE.CylinderGeometry(.34,.38,.16,16),
+  mineLamp:new THREE.SphereGeometry(.09,10,8),
   track:new THREE.PlaneGeometry(1.05,.62),
 };
 const MAT={
   bullet:new THREE.MeshStandardMaterial({color:0x2e2e33,roughness:.4}),
   rocket:new THREE.MeshStandardMaterial({color:0xff7b2e,emissive:0xff5500,emissiveIntensity:.9,roughness:.4}),
   debris:[0xffc46a,0xff7b4a,0x8a6a4a].map(c=>mat(c)),
+  mineBase:mat(0x44503c),
 };
 function capEffects(){
   while(G.particles.length>240){const p=G.particles.shift();worldGroup.remove(p.mesh);}
@@ -701,7 +782,7 @@ function noise(dur=.35,vol=.16){
   for(let i=0;i<n;i++) d[i]=(Math.random()*2-1)*(1-i/n);
   const s=AC.createBufferSource(); s.buffer=buf;
   const f=AC.createBiquadFilter(); f.type='lowpass'; f.frequency.value=900;
-  const g=AC.createGain(); g.gain.value=vol;
+  const g=AC.createGain(); g.gain.value=vol*(save.volume??.8);
   s.connect(f).connect(g).connect(AC.destination); s.start();
 }
 const sfx = {
@@ -755,7 +836,9 @@ function bindStick(id,onMove,onEnd){
   el.addEventListener('pointercancel',end);
 }
 bindStick('stickMove',(dx,dy,len)=>{
-  touch.mx=Math.abs(dx)<.14?0:dx;touch.mz=Math.abs(dy)<.14?0:dy;
+  const sens=save.stickSensitivity??1;
+  touch.mx=Math.abs(dx)<.14?0:Math.max(-1,Math.min(1,dx*sens));
+  touch.mz=Math.abs(dy)<.14?0:Math.max(-1,Math.min(1,dy*sens));
 },()=>{touch.mx=touch.mz=0;});
 /* Tir tactile : toucher l'écran = tirer vers ce point, maintenir/glisser = tir continu */
 let aimPid=null;
@@ -875,9 +958,31 @@ function showHow(){
 function showSettings(){
   showOverlay(`<h2>Paramètres</h2>
     <button class="button" id="setSound">Son : ${save.sound?'activé 🔊':'coupé 🔇'}</button>
+    <div class="panel__stats">Volume <input type="range" id="setVolume" min="0" max="100"
+      value="${Math.round((save.volume??.8)*100)}" style="width:55%;vertical-align:middle"></div>
+    <div class="panel__stats">Sensibilité joystick <input type="range" id="setStick" min="50" max="160"
+      value="${Math.round((save.stickSensitivity??1)*100)}" style="width:55%;vertical-align:middle"></div>
+    <button class="button" id="setExport">Exporter ma progression</button>
+    <button class="button" id="setImport">Importer une progression</button>
     <button class="button" id="setShadow">Ombres : ${save.shadows?'activées':'désactivées (plus fluide)'}</button>
     <button class="button" id="setReset">Effacer records et progression</button>
     <button class="button" id="ovBack">Retour</button>`);
+  document.getElementById('setVolume').oninput=e=>{save.volume=e.target.value/100;persist();};
+  document.getElementById('setStick').oninput=e=>{save.stickSensitivity=e.target.value/100;persist();};
+  document.getElementById('setExport').onclick=async()=>{
+    const code=btoa(unescape(encodeURIComponent(JSON.stringify(save))));
+    try{await navigator.clipboard.writeText(code);alert('Progression copiée ! Colle-la sur ton autre appareil via Importer.');}
+    catch(e){prompt('Copie ce code de progression :',code);}
+  };
+  document.getElementById('setImport').onclick=()=>{
+    const code=prompt('Colle ton code de progression :');
+    if(!code)return;
+    try{
+      const data=JSON.parse(decodeURIComponent(escape(atob(code.trim()))));
+      Object.assign(save,data);persist();refreshMenu();
+      alert('Progression importée !');
+    }catch(e){alert('Code invalide.');}
+  };
   document.getElementById('setSound').onclick=()=>{save.sound=!save.sound;muted=!save.sound;persist();showSettings();};
   document.getElementById('setShadow').onclick=()=>{save.shadows=!save.shadows;persist();
     renderer.shadowMap.enabled=save.shadows;
@@ -1187,7 +1292,27 @@ function explode(x,z,radius=MINE_RADIUS,visualOnly=false){
 }
 
 /* ============ Duel 1 contre 1 ============ */
-const VERSUS_TARGET=5;
+let VERSUS_TARGET=5;
+const VERSUS_LAYOUTS=[
+[
+  ['W',0,-4,5,'v'],['W',0,4,5,'v'],
+  ['B',-6,-4,3,'h'],['B',6,4,3,'h'],
+  ['B',-6,4,3,'h'],['B',6,-4,3,'h'],
+  ['W',-10,0,3,'v'],['W',10,0,3,'v'],
+  ['H',0,-7,5,'h'],['H',0,7,5,'h'],
+],
+[
+  ['B',0,0,3,'h'],['B',0,0,3,'v'],
+  ['W',-7,-5,4,'h'],['W',7,5,4,'h'],
+  ['W',-7,5,4,'h'],['W',7,-5,4,'h'],
+  ['H',-3,0,3,'v'],['H',3,0,3,'v'],
+],
+[
+  ['W',-5,-3,5,'v'],['W',5,3,5,'v'],
+  ['W',-5,5,3,'h'],['W',5,-5,3,'h'],
+  ['B',0,-6,5,'h'],['B',0,6,5,'h'],
+  ['H',0,0,7,'h'],
+]];
 const VERSUS_LAYOUT=[
   ['W',0,-4,5,'v'],['W',0,4,5,'v'],
   ['B',-6,-4,3,'h'],['B',6,4,3,'h'],
@@ -1196,6 +1321,7 @@ const VERSUS_LAYOUT=[
   ['H',0,-7,5,'h'],['H',0,7,5,'h'],
 ];
 function startVersus(){
+  VERSUS_TARGET=NET.target||5;
   G.versus=true; G.players=2; G.score=[0,0]; G.mission=0;
   document.body.classList.add('is-playing');
   document.getElementById('menu').style.display='none';
@@ -1205,14 +1331,14 @@ function startVersus(){
 function versusRound(first=false){
   clearWorld();
   G.destroyed=new Set(); G.endT=0; G.pending=null; G.paused=false;
-  for(const [kind,x,z,len,dir] of VERSUS_LAYOUT)
+  for(const [kind,x,z,len,dir] of VERSUS_LAYOUTS[NET.arena%VERSUS_LAYOUTS.length])
     for(let i=0;i<len;i++)
       addBlock(kind, x+(dir==='h'?i-(len-1)/2:0), z+(dir==='v'?i-(len-1)/2:0));
   addTank('player',-12.5,0,true,0);
   addTank('player2',12.5,0,true,1);
   for(const t of G.tanks){t.hull=t.playerIdx===0?0:Math.PI;t.turret=t.hull;}
   G.mode=NET.role==='guest'?'guest':'play';
-  G.introT=1.6;
+  G.introT=1.6; G.freezeT=1.6;
   document.getElementById('introTitle').textContent='Duel 1 contre 1';
   document.getElementById('introEnemies').textContent=
     `Premier à ${VERSUS_TARGET} points`;
@@ -1250,6 +1376,7 @@ function versusKill(t,by){
 
 function killTank(t,by){
   if(!t.alive) return;
+  if(G.versus&&G.introT>0) return;
   t.alive=false; t.mesh.visible=false;
   if(!t.isPlayer&&t.spawnIdx!==undefined) G.destroyed.add(t.spawnIdx);
   explode(t.x,t.z,1.1);
@@ -1712,7 +1839,9 @@ function syncMeshes(){
    une partie et reçoit un code de 4 lettres, le deuxième joueur entre
    le code sur son appareil. L'hôte simule la partie (autoritaire),
    l'invité envoie ses commandes et reçoit l'état du jeu. */
-const NET={role:null,peer:null,conn:null,code:'',versus:false,
+const guestPools={bullets:0,mines:0};
+const NET={role:null,peer:null,conn:null,code:'',versus:false,version:2,
+  pseudo:'',peerPseudo:'',target:5,arena:0,reconnects:0,
   remote:{mx:0,mz:0,aim:null,shoot:false,mine:false},
   sendT:0,inputT:0};
 function makeRoomCode(){
@@ -1749,13 +1878,24 @@ function showOnlineMenu(){
     <button class="button" id="netVersusJoin">Duel 1v1 : rejoindre avec un code</button>
     <button class="button" id="netLocal">Coop sur le même écran</button>
     <button class="button" id="netLocalVersus">Duel 1v1 sur le même écran</button>
+    <div class="panel__stats">Duel : premier à
+      <button class="button" id="duelTarget" style="display:inline-block;width:auto;padding:2px 14px">5</button>
+      points · arène
+      <button class="button" id="duelArena" style="display:inline-block;width:auto;padding:2px 14px">1</button></div>
+    <input class="panel__code-input" id="netPseudo" maxlength="16" placeholder="Ton pseudo"
+      style="font-size:20px;letter-spacing:1px" value="${NET.pseudo||''}">
     <button class="button" id="netBack">Retour</button>`);
-  document.getElementById('netCreate').onclick=()=>hostOnline(false);
-  document.getElementById('netJoin').onclick=()=>joinOnlineForm(false);
-  document.getElementById('netVersusCreate').onclick=()=>hostOnline(true);
-  document.getElementById('netVersusJoin').onclick=()=>joinOnlineForm(true);
+  const savePseudo=()=>{NET.pseudo=document.getElementById('netPseudo').value.trim().slice(0,16);};
+  document.getElementById('duelTarget').onclick=e=>{
+    NET.target=NET.target===3?5:NET.target===5?10:3;e.target.textContent=NET.target;};
+  document.getElementById('duelArena').onclick=e=>{
+    NET.arena=(NET.arena+1)%3;e.target.textContent=NET.arena+1;};
+  document.getElementById('netCreate').onclick=()=>{savePseudo();hostOnline(false);};
+  document.getElementById('netJoin').onclick=()=>{savePseudo();joinOnlineForm(false);};
+  document.getElementById('netVersusCreate').onclick=()=>{savePseudo();hostOnline(true);};
+  document.getElementById('netVersusJoin').onclick=()=>{savePseudo();joinOnlineForm(true);};
   document.getElementById('netLocal').onclick=()=>{hideOverlay();startGame(2);};
-  document.getElementById('netLocalVersus').onclick=()=>{hideOverlay();startVersus();};
+  document.getElementById('netLocalVersus').onclick=()=>{savePseudo();hideOverlay();startVersus();};
   document.getElementById('netBack').onclick=()=>{hideOverlay();
     document.getElementById('menu').style.display='flex';refreshMenu();};
 }
@@ -1775,8 +1915,18 @@ function hostOnline(versus=false){
     <div class="panel__stats">Donne ce code au deuxième joueur :</div>
     <div class="panel__code">${NET.code}</div>
     <div class="panel__stats" id="netStatus">En attente du deuxième joueur…</div>
+    <button class="button" id="netCopy">Copier le lien d'invitation</button>
+    <div id="netQr" style="text-align:center;margin:10px 0"></div>
     <button class="button" id="netCancel">Annuler</button>`);
   document.getElementById('netCancel').onclick=()=>{netReset();showOnlineMenu();};
+  const inviteUrl=location.origin+location.pathname+'?code='+NET.code+(versus?'&duel=1':'');
+  document.getElementById('netCopy').onclick=async()=>{
+    try{await navigator.clipboard.writeText(inviteUrl);
+      document.getElementById('netCopy').textContent='Lien copié !';}
+    catch(e){prompt('Copie ce lien :',inviteUrl);}
+  };
+  const qr=document.getElementById('netQr');
+  if(qr&&typeof QRCode!=='undefined')new QRCode(qr,{text:inviteUrl,width:150,height:150});
   NET.peer=new Peer('chars-'+NET.code);
   NET.peer.on('error',err=>{
     if(err&&err.type==='unavailable-id'){hostOnline(NET.versus);return;}
@@ -1784,7 +1934,7 @@ function hostOnline(versus=false){
     if(st)st.textContent='Erreur de connexion, réessaie.';
   });
   NET.peer.on('connection',conn=>{
-    if(NET.conn){try{conn.close();}catch(e){}return;}
+    if(NET.conn&&NET.conn.open){try{conn.close();}catch(e){}return;}
     NET.conn=conn;
     conn.on('open',()=>{
       hideOverlay();
@@ -1795,11 +1945,25 @@ function hostOnline(versus=false){
     });
     conn.on('data',data=>{
       if(!data)return;
-      if(data.type==='input')NET.remote=data.input;
+      if(data.type==='hello'){
+        NET.peerPseudo=(data.pseudo||'').slice(0,16);
+        if(data.version!==NET.version||data.versus!==NET.versus){
+          netSend({type:'refused',reason:data.version!==NET.version
+            ?'Versions du jeu différentes : rechargez la page tous les deux.'
+            :'Mode différent : l\'hôte est en '+(NET.versus?'Duel 1v1':'Coop')+'.'});
+          setTimeout(()=>{try{conn.close();}catch(e){}},300);
+        }
+      }
+      else if(data.type==='input')NET.remote=data.input;
       else if(data.type==='pause')togglePause();
       else if(data.type==='restart'&&G.mode==='menu'){hideOverlay();NET.versus?startVersus():startGame(2);}
     });
-    conn.on('close',()=>{if(NET.role==='host'&&G.mode==='play')netDisconnected();});
+    conn.on('close',()=>{
+      if(NET.role==='host'&&G.mode==='play'){
+        banner('Joueur 2 déconnecté…',2,'En attente de reconnexion');
+        setTimeout(()=>{if(NET.role==='host'&&(!NET.conn||!NET.conn.open))netDisconnected();},30000);
+      }
+    });
   });
 }
 function joinOnlineForm(versus=false){
@@ -1823,9 +1987,10 @@ function joinOnlineForm(versus=false){
     joinOnline(code);
   };
 }
-function joinOnline(code){
+function joinOnline(code,reconnect=false){
   if(typeof Peer==='undefined'){peerUnavailable();return;}
-  netReset();
+  const keepReconnects=reconnect?NET.reconnects:0;
+  netReset(); NET.reconnects=keepReconnects;
   NET.role='guest'; NET.code=code;
   showOverlay(`<h2>Connexion…</h2>
     <div class="panel__stats">Recherche de la partie <b>${code}</b>…</div>
@@ -1840,6 +2005,7 @@ function joinOnline(code){
     const conn=NET.peer.connect('chars-'+code,{reliable:true});
     NET.conn=conn;
     conn.on('open',()=>{
+      netSend({type:'hello',version:NET.version,versus:NET.versus,pseudo:NET.pseudo});
       hideOverlay();
       G.players=2;G.mission=0;G.score=[0,0];
       document.body.classList.add('is-playing');
@@ -1847,7 +2013,14 @@ function joinOnline(code){
     });
     conn.on('data',data=>{
       if(!data)return;
-      if(data.type==='state')netApplyState(data.state);
+      if(data.type==='refused'){
+        netReset();hideIntro();
+        showOverlay(`<h2>Connexion refusée</h2>
+          <div class="panel__stats">${data.reason}</div>
+          <button class="button" id="netBack">Retour</button>`);
+        document.getElementById('netBack').onclick=showOnlineMenu;
+      }
+      else if(data.type==='state')netApplyState(data.state);
       else if(data.type==='banner')banner(data.txt,data.dur,data.sub||'',data.kind||'');
       else if(data.type==='boom')explode(data.x,data.z,data.radius,true);
       else if(data.type==='results'){
@@ -1862,7 +2035,14 @@ function joinOnline(code){
         document.getElementById('netQuit').onclick=()=>{netReset();hideOverlay();toMenu();};
       }
     });
-    conn.on('close',()=>{if(NET.role==='guest')netDisconnected();});
+    conn.on('close',()=>{
+      if(NET.role!=='guest')return;
+      if(NET.reconnects<3&&G.mode==='guest'){
+        NET.reconnects++;
+        banner('Connexion perdue…',1.6,`Reconnexion ${NET.reconnects}/3`);
+        setTimeout(()=>{if(NET.role==='guest')joinOnline(NET.code,true);},1500);
+      }else netDisconnected();
+    });
   });
 }
 /* État envoyé par l'hôte ~20 fois par seconde */
@@ -1893,28 +2073,41 @@ function netApplyState(st){
     if(s.poofed&&!t.poofed){t.poofed=true;
       for(const m of t.mesh.userData.mats)m.opacity=.10;}
   });
-  /* obus et mines : reconstruits à chaque état (petits nombres) */
-  for(const b of G.bullets)worldGroup.remove(b.mesh);
-  G.bullets=st.bullets.map(s=>{
-    const mesh=new THREE.Mesh(s.rocket?GEO.rocket:GEO.bullet,s.rocket?MAT.rocket:MAT.bullet);
-    mesh.scale.set(1,1,s.rocket?2.1:1.5);
-    mesh.position.set(s.x,.68,s.z);
-    mesh.rotation.y=Math.PI/2-Math.atan2(s.vz,s.vx);
-    worldGroup.add(mesh);
-    return {x:s.x,z:s.z,vx:s.vx,vz:s.vz,rocket:s.rocket,dead:false,mesh};
+  /* obus et mines : pools de meshes partages (aucune allocation GPU) */
+  G.bullets=st.bullets.map((s,i)=>{
+    let b=G.bullets[i];
+    if(!b){b={mesh:new THREE.Mesh(GEO.bullet,MAT.bullet)};worldGroup.add(b.mesh);}
+    b.mesh.geometry=s.rocket?GEO.rocket:GEO.bullet;
+    b.mesh.material=s.rocket?MAT.rocket:MAT.bullet;
+    b.mesh.visible=true;
+    b.mesh.scale.set(1,1,s.rocket?2.1:1.5);
+    b.mesh.position.set(s.x,.68,s.z);
+    b.mesh.rotation.y=Math.PI/2-Math.atan2(s.vz,s.vx);
+    return Object.assign(b,{x:s.x,z:s.z,vx:s.vx,vz:s.vz,rocket:s.rocket,dead:false});
   });
-  for(const m of G.mines)worldGroup.remove(m.mesh);
-  G.mines=st.mines.map(s=>{
-    const mesh=new THREE.Group();
-    const base=new THREE.Mesh(new THREE.CylinderGeometry(.34,.38,.16,16),mat(0x44503c));
-    base.position.y=.08;mesh.add(base);
-    const lamp=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),
-      new THREE.MeshStandardMaterial({color:0xff2222,emissive:0xff0000,
-        emissiveIntensity:(Math.sin(G.time*(s.timer<2?22:7))>0)?1.6:.15}));
-    lamp.position.y=.22;mesh.add(lamp);
-    mesh.position.set(s.x,0,s.z);worldGroup.add(mesh);
-    return {x:s.x,z:s.z,timer:s.timer,dead:false,mesh,lamp};
+  for(let i=st.bullets.length;i<guestPools.bullets;i++)
+    if(G.bullets[i])G.bullets[i].mesh.visible=false;
+  guestPools.bullets=Math.max(guestPools.bullets,st.bullets.length);
+  G.mines=st.mines.map((s,i)=>{
+    let m=G.mines[i];
+    if(!m){
+      const mesh=new THREE.Group();
+      const base=new THREE.Mesh(GEO.mineBase,MAT.mineBase);
+      base.position.y=.08;mesh.add(base);
+      const lamp=new THREE.Mesh(GEO.mineLamp,
+        new THREE.MeshStandardMaterial({color:0xff2222,emissive:0xff0000,emissiveIntensity:.2}));
+      lamp.position.y=.22;mesh.add(lamp);
+      worldGroup.add(mesh);
+      m={mesh,lamp};
+    }
+    m.mesh.visible=true;
+    m.lamp.material.emissiveIntensity=(Math.sin(G.time*(s.timer<2?22:7))>0)?1.6:.15;
+    m.mesh.position.set(s.x,0,s.z);
+    return Object.assign(m,{x:s.x,z:s.z,timer:s.timer,dead:false});
   });
+  for(let i=st.mines.length;i<guestPools.mines;i++)
+    if(G.mines[i])G.mines[i].mesh.visible=false;
+  guestPools.mines=Math.max(guestPools.mines,st.mines.length);
   [...st.blocks].forEach((c,i)=>{
     const b=G.blocks[i]; if(!b)return;
     b.alive=c==='1'; b.mesh.visible=b.alive;
@@ -1988,6 +2181,16 @@ addEventListener('pagehide',saveProgress);
 addEventListener('beforeunload',saveProgress);
 requestAnimationFrame(loop);
 hud();
+</script>
+<script>
+setTimeout(function(){
+  if(!window.__charsStarted){
+    var d=document.createElement('div');
+    d.style.cssText='position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:#0b0616;color:#f3e9ff;font-family:monospace;font-size:22px;text-align:center;padding:24px';
+    d.textContent='Le jeu n\'a pas pu charger ses librairies (connexion ?). Recharge la page.';
+    document.body.appendChild(d);
+  }
+},9000);
 </script>
 </body>
 </html>

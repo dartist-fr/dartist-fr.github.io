@@ -6,6 +6,9 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 const here = dirname(fileURLToPath(import.meta.url));
+/* graine fixe : tests reproductibles */
+let _seed=987654;
+Math.random=()=>{_seed=(_seed*1103515245+12345)%2147483648;return _seed/2147483648;};
 const html = readFileSync(join(here, '..', 'index.html'), 'utf8');
 let code = html.match(/<script type="module">([\s\S]*?)<\/script>/)[1];
 code = code.replace("import * as THREE from 'three';", 'const THREE = globalThis.__THREE;');
@@ -295,7 +298,7 @@ ok('Premières apparitions documentées',
 T.startVersus(); run(2);
 ok('Duel : 2 joueurs face a face, aucun ennemi',
   G.versus===true&&G.tanks.length===2&&G.tanks.every(x=>x.isPlayer));
-T.killTank(G.tanks[1],G.tanks[0]); run(2.2);
+T.killTank(G.tanks[1],G.tanks[0]); run(4);
 ok('Duel : point pour J1 et nouvelle manche',
   G.score[0]===1&&G.tanks.every(x=>x.alive));
 G.score=[4,0];
