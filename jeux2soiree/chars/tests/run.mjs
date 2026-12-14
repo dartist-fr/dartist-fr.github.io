@@ -10,7 +10,7 @@ const html = readFileSync(join(here, '..', 'index.html'), 'utf8');
 let code = html.match(/<script type="module">([\s\S]*?)<\/script>/)[1];
 code = code.replace("import * as THREE from 'three';", 'const THREE = globalThis.__THREE;');
 code += `\nglobalThis.__T = {G,TYPES,MISSIONS,save,step,startGame,startMission,fire,layMine,
-  explode,killTank,compositionFor,medalFor,shotHits,findRicochet,losBlocked,ARENA,STEP,saveProgress,gameOver,layoutFor,moveTank,tankFree,TANK_R};`;
+  explode,killTank,compositionFor,medalFor,shotHits,findRicochet,losBlocked,ARENA,STEP,saveProgress,gameOver,layoutFor,moveTank,tankFree,TANK_R,NET,makeRoomCode,netSnapshot,netApplyState};`;
 writeFileSync(join(here, '.game-under-test.mjs'), code);
 
 /* ---------- Stubs ---------- */
@@ -260,6 +260,23 @@ enemies().forEach(e=>{e.cool=99;});
 teal.cool=0; T.fire(teal); run(1.6);
 ok('Roquette : rebondit/meurt au mur sans traverser l\'arène',
   G.bullets.every(b=>Math.abs(b.x)<=15&&Math.abs(b.z)<=9.5));
+
+/* 2 joueurs en ligne : code + état hôte -> invité */
+ok('Code de partie : 4 caractères sans ambiguïté',
+  /^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{4}$/.test(T.makeRoomCode()));
+T.startGame(2); run(2.8);
+const snap=T.netSnapshot();
+ok('État hôte : mission, 2 joueurs, blocs sérialisés',
+  snap.mission===1&&snap.tanks.filter(x=>x.isPlayer).length===2&&
+  snap.blocks.length===G.blocks.length);
+snap.tanks[1].x=-5; snap.tanks[1].z=2;
+T.NET.role='guest';
+T.netApplyState(snap);
+run(.5);
+const guestTank=G.tanks[1];
+ok('Invité : le char J2 suit la position reçue',
+  Math.abs(guestTank.x-(-5))<.6&&Math.abs(guestTank.z-2)<.6);
+T.NET.role=null;
 
 /* Performance simulation */
 G.mission=19; T.startMission();

@@ -111,6 +111,12 @@
   .medal{font-size:64px;line-height:1.1}
   .stats{font-size:19px;line-height:1.7;color:#666;font-weight:700}
   #overlay .btn{justify-content:center;text-align:center}
+  .codebox{font-size:52px;font-weight:900;letter-spacing:14px;color:#14719e;text-align:center;
+    padding:16px 10px 16px 24px;background:#eaf6fd;border:3px dashed #35a6dd;border-radius:18px;margin:16px 0}
+  .codeInput{width:100%;padding:16px;font-family:inherit;font-size:34px;font-weight:900;
+    letter-spacing:12px;text-align:center;text-transform:uppercase;color:#14719e;
+    border:3px solid #b9d9ea;border-radius:18px;outline:none;margin:14px 0}
+  .codeInput:focus{border-color:#35a6dd}
   .missionGrid{display:grid;grid-template-columns:repeat(10,1fr);gap:7px;margin:16px 0}
   .missionGrid button{padding:10px 0;border-radius:12px;border:2px solid #8fc3e8;cursor:pointer;
     background:linear-gradient(180deg,#ffffff,#e6f3fc);font-family:inherit;font-weight:900;
@@ -157,6 +163,7 @@
     font-size:13.5px;font-weight:700;color:#7a5c33;white-space:nowrap}
   body:not(.playing) #help{display:none}
 </style>
+<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
 </head>
 <body>
@@ -608,8 +615,8 @@ const aimLine=new THREE.Points(aimGeo,new THREE.PointsMaterial({
 aimLine.visible=false;aimLine.frustumCulled=false;
 scene.add(aimLine);
 function updateAimLine(){
-  const p=G.tanks.find(t=>t.alive&&t.isPlayer&&t.playerIdx===0);
-  if(!p||G.mode!=='play'||G.paused){aimLine.visible=false;return;}
+  const p=G.tanks.find(t=>t.alive&&t.isPlayer&&t.playerIdx===(NET.role==='guest'?1:0));
+  if(!p||(G.mode!=='play'&&G.mode!=='guest')||G.paused){aimLine.visible=false;return;}
   const tx=p.x+Math.cos(p.turret)*7.5, tz=p.z+Math.sin(p.turret)*7.5;
   const pos=aimGeo.attributes.position.array;
   for(let i=0;i<AIM_DOTS;i++){
@@ -722,6 +729,7 @@ document.getElementById('btnPause').addEventListener('click',()=>togglePause());
 addEventListener('touchmove',e=>{if(document.body.classList.contains('playing'))e.preventDefault();},{passive:false});
 
 function banner(txt, dur=1.6, sub=''){
+  if(NET.role==='host')netSend({type:'banner',txt,dur,sub});
   const el=document.getElementById('bannerText');
   el.textContent=txt; el.style.opacity=1; el.style.transform='scale(1)';
   const sb=document.getElementById('bannerSub');
@@ -840,6 +848,7 @@ function toMenu(){
   document.getElementById('menu').style.display='flex';refreshMenu();hud();
 }
 function showResults(title,lines,medal=0){
+  if(NET.role==='host')netSend({type:'results',title,lines,medal});
   showOverlay(`<h2>${title}</h2>
     ${medal?`<div class="medal">${MEDALS[medal].split(' ')[0]}</div>
       <div class="stats">Médaille ${MEDALS[medal].split(' ').slice(1).join(' ')} !</div>`:''}
@@ -851,6 +860,7 @@ function showResults(title,lines,medal=0){
 }
 
 function togglePause(){
+  if(NET.role==='guest'){netSend({type:'pause'});return;}
   if(G.mode!=='play') return;
   if(G.paused){G.paused=false;hideOverlay();}
   else{G.paused=true;showPause();}
@@ -924,7 +934,7 @@ function startGame(players,confirmed=false){
   startMission();
 }
 document.getElementById('btn1p').onclick=()=>startGame(1);
-document.getElementById('btn2p').onclick=()=>startGame(2);
+document.getElementById('btn2p').onclick=()=>showOnlineMenu();
 document.getElementById('btnMissions').onclick=()=>{
   document.getElementById('menu').style.display='none';showMissions();};
 document.getElementById('btnHow').onclick=()=>{document.getElementById('menu').style.display='none';showHow();};
@@ -1088,7 +1098,8 @@ function layMine(t){
   G.mines.push({x:t.x,z:t.z,owner:t,timer:MINE_TIME,age:0,mesh,lamp,dead:false});
   sfx.mine();
 }
-function explode(x,z,radius=MINE_RADIUS){
+function explode(x,z,radius=MINE_RADIUS,visualOnly=false){
+  if(NET.role==='host'&&!visualOnly)netSend({type:'boom',x,z,radius});
   sfx.boom();
   const flash=new THREE.Mesh(new THREE.SphereGeometry(radius*.85,18,14),
     new THREE.MeshBasicMaterial({color:0xffc84d,transparent:true,opacity:.95}));
@@ -1108,6 +1119,7 @@ function explode(x,z,radius=MINE_RADIUS){
     G.particles.push({mesh:m,vx:(Math.random()-.5)*1.4,vy:1.6+Math.random()*1.4,
       vz:(Math.random()-.5)*1.4,life:1.15,grav:-1.2,grow:1.1,fade:true});
   }
+  if(visualOnly)return;
   for(const b of G.blocks)
     if(b.alive&&b.kind==='B'&&Math.hypot(b.x-x,b.z-z)<radius+.8){b.alive=false;b.mesh.visible=false;}
   for(const m of G.mines)
@@ -1231,6 +1243,10 @@ function playerInput(t,dt){
     if(touch.aimPoint)aim=Math.atan2(touch.aimPoint.z-t.z,touch.aimPoint.x-t.x);
     if(touch.fire)shoot=true;
     if(touch.mine)mine=true;
+  }else if(NET.role==='host'){
+    mx=NET.remote.mx; mz=NET.remote.mz;
+    if(NET.remote.aim!==null)aim=NET.remote.aim;
+    shoot=NET.remote.shoot; mine=NET.remote.mine;
   }else{
     if(keys.KeyJ)mx-=1; if(keys.KeyL)mx+=1;
     if(keys.KeyI)mz-=1; if(keys.KeyK)mz+=1;
@@ -1433,6 +1449,33 @@ function moveBullet(b,dt){
 }
 function step(dt){
   G.time+=dt;
+  if(NET.role==='guest'){
+    if(G.bannerT>0){G.bannerT-=dt;if(G.bannerT<=0){
+      const bt=document.getElementById('bannerText');
+      bt.style.opacity=0;bt.style.transform='scale(.8)';
+      document.getElementById('bannerSub').style.opacity=0;}}
+    if(G.introT>0){G.introT-=dt;if(G.introT<=0)hideIntro();}
+    for(const t of G.tanks){
+      if(t.tx!==undefined){
+        const k=1-Math.exp(-18*dt);
+        t.x+=(t.tx-t.x)*k; t.z+=(t.tz-t.z)*k;
+        t.hull=lerpAngle(t.hull,t.thull,k);
+        t.turret=lerpAngle(t.turret,t.tturret,k);
+        t.age+=dt;
+      }
+    }
+    for(const p of G.particles){
+      p.life-=dt;p.vy-=(p.grav??14)*dt;
+      p.mesh.position.x+=p.vx*dt;p.mesh.position.y+=p.vy*dt;p.mesh.position.z+=p.vz*dt;
+      if(p.mesh.position.y<.08)p.mesh.position.y=.08;
+      if(p.grow)p.mesh.scale.multiplyScalar(1+p.grow*dt);
+      if(p.fade&&p.mesh.material.transparent)
+        p.mesh.material.opacity=Math.max(0,Math.min(p.mesh.material.opacity,p.life*1.6));
+      if(p.life<=0)worldGroup.remove(p.mesh);
+    }
+    compact(G.particles,p=>p.life>0); capEffects();
+    return;
+  }
   if(G.bannerT>0){G.bannerT-=dt;if(G.bannerT<=0){
     const bt=document.getElementById('bannerText');
     bt.style.opacity=0;bt.style.transform='scale(.8)';
@@ -1536,6 +1579,247 @@ function syncMeshes(){
     b.mesh.rotation.y=Math.PI/2-Math.atan2(b.vz,b.vx);
   }
 }
+
+/* ============ 2 joueurs en ligne : code de salon (PeerJS) ============
+   Même principe que les autres jeux de la salle d'arcade : l'hôte crée
+   une partie et reçoit un code de 4 lettres, le deuxième joueur entre
+   le code sur son appareil. L'hôte simule la partie (autoritaire),
+   l'invité envoie ses commandes et reçoit l'état du jeu. */
+const NET={role:null,peer:null,conn:null,code:'',
+  remote:{mx:0,mz:0,aim:null,shoot:false,mine:false},
+  sendT:0,inputT:0};
+function makeRoomCode(){
+  const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let code='';
+  for(let i=0;i<4;i++)code+=chars[Math.floor(Math.random()*chars.length)];
+  return code;
+}
+function netSend(msg){
+  try{if(NET.conn&&NET.conn.open)NET.conn.send(msg);}catch(e){}
+}
+function netReset(){
+  try{if(NET.conn)NET.conn.close();}catch(e){}
+  try{if(NET.peer)NET.peer.destroy();}catch(e){}
+  NET.role=null;NET.peer=null;NET.conn=null;NET.code='';
+  NET.remote={mx:0,mz:0,aim:null,shoot:false,mine:false};
+}
+function netDisconnected(){
+  const wasGuest=NET.role==='guest';
+  netReset();
+  hideIntro();
+  showOverlay(`<h2>Connexion perdue</h2>
+    <div class="stats">${wasGuest?'L\'hôte':'Le deuxième joueur'} s\'est déconnecté.</div>
+    <button class="btn" id="netBack">Retour au menu</button>`);
+  document.getElementById('netBack').onclick=()=>{hideOverlay();toMenu();};
+}
+function showOnlineMenu(){
+  document.getElementById('menu').style.display='none';
+  showOverlay(`<h2>2 joueurs</h2>
+    <div class="stats">Joue avec un ami sur deux appareils,<br>avec un code de partie.</div>
+    <button class="btn primary" id="netCreate">Créer une partie</button>
+    <button class="btn" id="netJoin">Rejoindre avec un code</button>
+    <button class="btn" id="netLocal">2 joueurs sur le même écran</button>
+    <button class="btn" id="netBack">Retour</button>`);
+  document.getElementById('netCreate').onclick=hostOnline;
+  document.getElementById('netJoin').onclick=joinOnlineForm;
+  document.getElementById('netLocal').onclick=()=>{hideOverlay();startGame(2);};
+  document.getElementById('netBack').onclick=()=>{hideOverlay();
+    document.getElementById('menu').style.display='flex';refreshMenu();};
+}
+function peerUnavailable(){
+  showOverlay(`<h2>Connexion impossible</h2>
+    <div class="stats">Le service de connexion n'a pas pu se charger.<br>
+    Vérifie ta connexion internet puis réessaie.</div>
+    <button class="btn" id="netBack">Retour</button>`);
+  document.getElementById('netBack').onclick=showOnlineMenu;
+}
+function hostOnline(){
+  if(typeof Peer==='undefined'){peerUnavailable();return;}
+  netReset();
+  NET.role='host'; NET.code=makeRoomCode();
+  showOverlay(`<h2>Ta partie</h2>
+    <div class="stats">Donne ce code au deuxième joueur :</div>
+    <div class="codebox">${NET.code}</div>
+    <div class="stats" id="netStatus">En attente du deuxième joueur…</div>
+    <button class="btn" id="netCancel">Annuler</button>`);
+  document.getElementById('netCancel').onclick=()=>{netReset();showOnlineMenu();};
+  NET.peer=new Peer('chars-'+NET.code);
+  NET.peer.on('error',err=>{
+    if(err&&err.type==='unavailable-id'){hostOnline();return;}
+    const st=document.getElementById('netStatus');
+    if(st)st.textContent='Erreur de connexion, réessaie.';
+  });
+  NET.peer.on('connection',conn=>{
+    if(NET.conn){try{conn.close();}catch(e){}return;}
+    NET.conn=conn;
+    conn.on('open',()=>{
+      hideOverlay();
+      G.players=2;G.mission=1;G.lives=3;G.score=[0,0];
+      document.body.classList.add('playing');
+      startMission();
+      banner('Joueur 2 connecté !',1.4);
+    });
+    conn.on('data',data=>{
+      if(!data)return;
+      if(data.type==='input')NET.remote=data.input;
+      else if(data.type==='pause')togglePause();
+      else if(data.type==='restart'&&G.mode==='menu'){hideOverlay();startGame(2);}
+    });
+    conn.on('close',()=>{if(NET.role==='host'&&G.mode==='play')netDisconnected();});
+  });
+}
+function joinOnlineForm(){
+  showOverlay(`<h2>Rejoindre</h2>
+    <div class="stats">Entre le code de la partie :</div>
+    <input class="codeInput" id="netCode" maxlength="4" placeholder="ABCD"
+      autocomplete="off" autocapitalize="characters">
+    <div class="stats" id="netStatus"></div>
+    <button class="btn primary" id="netGo">Rejoindre la partie</button>
+    <button class="btn" id="netBack">Retour</button>`);
+  document.getElementById('netBack').onclick=showOnlineMenu;
+  const input=document.getElementById('netCode');
+  if(input.focus)input.focus();
+  document.getElementById('netGo').onclick=()=>{
+    const code=(input.value||'').trim().toUpperCase();
+    if(code.length!==4){
+      document.getElementById('netStatus').textContent='Le code fait 4 lettres.';
+      return;
+    }
+    joinOnline(code);
+  };
+}
+function joinOnline(code){
+  if(typeof Peer==='undefined'){peerUnavailable();return;}
+  netReset();
+  NET.role='guest'; NET.code=code;
+  showOverlay(`<h2>Connexion…</h2>
+    <div class="stats">Recherche de la partie <b>${code}</b>…</div>
+    <button class="btn" id="netCancel">Annuler</button>`);
+  document.getElementById('netCancel').onclick=()=>{netReset();showOnlineMenu();};
+  NET.peer=new Peer();
+  NET.peer.on('error',()=>{
+    const st=document.querySelector('#overlay .stats');
+    if(st)st.innerHTML='Partie introuvable. Vérifie le code.';
+  });
+  NET.peer.on('open',()=>{
+    const conn=NET.peer.connect('chars-'+code,{reliable:true});
+    NET.conn=conn;
+    conn.on('open',()=>{
+      hideOverlay();
+      G.players=2;G.mission=0;G.score=[0,0];
+      document.body.classList.add('playing');
+      banner('Connecté !',1.2,'En attente de la mission…');
+    });
+    conn.on('data',data=>{
+      if(!data)return;
+      if(data.type==='state')netApplyState(data.state);
+      else if(data.type==='banner')banner(data.txt,data.dur,data.sub||'');
+      else if(data.type==='boom')explode(data.x,data.z,data.radius,true);
+      else if(data.type==='results'){
+        showOverlay(`<h2>${data.title}</h2>
+          ${data.medal?`<div class="medal">${MEDALS[data.medal].split(' ')[0]}</div>
+            <div class="stats">Médaille ${MEDALS[data.medal].split(' ').slice(1).join(' ')} !</div>`:''}
+          <div class="stats">${data.lines}</div>
+          <button class="btn primary" id="netAgain">Rejouer</button>
+          <button class="btn" id="netQuit">Quitter</button>`);
+        document.getElementById('netAgain').onclick=()=>{
+          hideOverlay();netSend({type:'restart'});};
+        document.getElementById('netQuit').onclick=()=>{netReset();hideOverlay();toMenu();};
+      }
+    });
+    conn.on('close',()=>{if(NET.role==='guest')netDisconnected();});
+  });
+}
+/* État envoyé par l'hôte ~20 fois par seconde */
+function netSnapshot(){
+  return {
+    mission:G.mission,score:G.score,mode:G.mode,paused:G.paused,
+    tanks:G.tanks.map(t=>({type:t.type,x:t.x,z:t.z,hull:t.hull,turret:t.turret,
+      alive:t.alive,isPlayer:t.isPlayer,playerIdx:t.playerIdx,poofed:!!t.poofed})),
+    bullets:G.bullets.filter(b=>!b.dead).map(b=>({x:b.x,z:b.z,vx:b.vx,vz:b.vz,rocket:b.rocket})),
+    mines:G.mines.filter(m=>!m.dead).map(m=>({x:m.x,z:m.z,timer:m.timer})),
+    blocks:G.blocks.map(b=>b.alive?1:0).join(''),
+  };
+}
+function netApplyState(st){
+  if(st.mission!==G.mission||G.tanks.length!==st.tanks.length){
+    G.players=2;G.mission=st.mission;G.score=st.score.slice();
+    startMission();
+    G.mode='guest';
+  }
+  G.score=st.score.slice(); G.paused=st.paused;
+  st.tanks.forEach((s,i)=>{
+    const t=G.tanks[i]; if(!t)return;
+    if(t.type!==s.type)return;
+    t.tx=s.x;t.tz=s.z;t.thull=s.hull;t.tturret=s.turret;
+    if(Math.hypot(t.x-s.x,t.z-s.z)>3){t.x=s.x;t.z=s.z;}
+    t.alive=s.alive; t.mesh.visible=s.alive;
+    if(s.poofed&&!t.poofed){t.poofed=true;
+      for(const m of t.mesh.userData.mats)m.opacity=.10;}
+  });
+  /* obus et mines : reconstruits à chaque état (petits nombres) */
+  for(const b of G.bullets)worldGroup.remove(b.mesh);
+  G.bullets=st.bullets.map(s=>{
+    const mesh=new THREE.Mesh(s.rocket?GEO.rocket:GEO.bullet,s.rocket?MAT.rocket:MAT.bullet);
+    mesh.scale.set(1,1,s.rocket?2.1:1.5);
+    mesh.position.set(s.x,.68,s.z);
+    mesh.rotation.y=Math.PI/2-Math.atan2(s.vz,s.vx);
+    worldGroup.add(mesh);
+    return {x:s.x,z:s.z,vx:s.vx,vz:s.vz,rocket:s.rocket,dead:false,mesh};
+  });
+  for(const m of G.mines)worldGroup.remove(m.mesh);
+  G.mines=st.mines.map(s=>{
+    const mesh=new THREE.Group();
+    const base=new THREE.Mesh(new THREE.CylinderGeometry(.34,.38,.16,16),mat(0x44503c));
+    base.position.y=.08;mesh.add(base);
+    const lamp=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),
+      new THREE.MeshStandardMaterial({color:0xff2222,emissive:0xff0000,
+        emissiveIntensity:(Math.sin(G.time*(s.timer<2?22:7))>0)?1.6:.15}));
+    lamp.position.y=.22;mesh.add(lamp);
+    mesh.position.set(s.x,0,s.z);worldGroup.add(mesh);
+    return {x:s.x,z:s.z,timer:s.timer,dead:false,mesh,lamp};
+  });
+  [...st.blocks].forEach((c,i)=>{
+    const b=G.blocks[i]; if(!b)return;
+    b.alive=c==='1'; b.mesh.visible=b.alive;
+  });
+  hud();
+}
+/* Commandes locales de l'invité (mêmes contrôles que le joueur 1) */
+function localInput(){
+  let mx=0,mz=0,aim=null,shoot=false,mine=false;
+  if(keys.KeyA||keys.KeyQ)mx-=1; if(keys.KeyD)mx+=1;
+  if(keys.KeyW||keys.KeyZ)mz-=1; if(keys.KeyS)mz+=1;
+  const me=G.tanks.find(t=>t.isPlayer&&t.playerIdx===1);
+  const p=mouseWorld();
+  if(p&&me)aim=Math.atan2(p.z-me.z,p.x-me.x);
+  shoot=mouse.down; mine=mouse.rdown||!!keys.Space;
+  if(touch.mx||touch.mz){mx=touch.mx;mz=touch.mz;}
+  if(touch.aimPoint&&me)aim=Math.atan2(touch.aimPoint.z-me.z,touch.aimPoint.x-me.x);
+  if(touch.fire)shoot=true;
+  if(touch.mine)mine=true;
+  const gp=pad(0);
+  if(gp){
+    const dz=v=>Math.abs(v)<.18?0:v;
+    const gx=dz(gp.axes[0]||0),gz=dz(gp.axes[1]||0);
+    if(gx||gz){mx=gx;mz=gz;}
+    const ax=dz(gp.axes[2]||0),az=dz(gp.axes[3]||0);
+    if(ax||az)aim=Math.atan2(az,ax);
+    if(gp.buttons[7]?.pressed)shoot=true;
+    if(gp.buttons[6]?.pressed)mine=true;
+  }
+  return {mx,mz,aim,shoot,mine};
+}
+function netTick(frame){
+  if(NET.role==='host'&&NET.conn&&NET.conn.open){
+    NET.sendT-=frame;
+    if(NET.sendT<=0){NET.sendT=.05;netSend({type:'state',state:netSnapshot()});}
+  }else if(NET.role==='guest'&&NET.conn&&NET.conn.open){
+    NET.inputT-=frame;
+    if(NET.inputT<=0){NET.inputT=.033;netSend({type:'input',input:localInput()});}
+  }
+}
+
 let last=performance.now(),acc=0,frameEMA=16,qualityT=0;
 function loop(now){
   requestAnimationFrame(loop);
@@ -1558,6 +1842,7 @@ function loop(now){
   }
   acc+=frame;
   while(acc>=STEP){step(STEP);acc-=STEP;}
+  netTick(frame);
   syncMeshes();
   updateAimLine();
   renderer.render(scene,camera);
