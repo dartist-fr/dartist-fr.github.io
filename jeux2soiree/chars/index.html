@@ -85,8 +85,7 @@
   /* Menu principal : écran blanc type Wii Play, boutons pilule */
   #titleScreen{position:fixed;inset:0;z-index:12;display:flex;flex-direction:column;cursor:pointer;
     background:var(--wood-bg)}
-  #titleScreen .title__center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;padding:0 12px;
-    justify-content:center;gap:10px;padding:20px}
+  #titleScreen .title__center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;gap:10px;padding:20px 12px}
   #titleScreen h1{font-size:clamp(1.5rem,10.5vw,5.75rem);white-space:nowrap;text-align:center;width:100%;color:var(--color-cream);letter-spacing:3px;
     text-shadow:0 4px 0 rgba(90,20,0,.55)}
   #titleScreen h1 b{color:var(--color-cream);font-weight:900}
@@ -110,7 +109,7 @@
   .menu__preview .preview__band{background:linear-gradient(180deg,var(--color-red),var(--color-red-dark));
     border:3px solid var(--color-gold);border-radius:14px;padding:8px 10px 12px;margin-top:16px;
     box-shadow:0 6px 18px rgba(90,40,0,.3)}
-  .menu__preview h1{font-size:50px;color:var(--color-cream);letter-spacing:2px;margin:0;
+  .menu__preview h1{font-size:clamp(1.5rem,11vw,3.125rem);white-space:nowrap;text-align:center;color:var(--color-cream);letter-spacing:2px;margin:0;
     text-shadow:0 3px 0 rgba(90,20,0,.55)}
   .menu__preview h1 b{color:var(--color-cream)}
   .menu__preview .preview__subtitle{color:var(--color-cream);font-weight:800;font-size:16px}
@@ -150,10 +149,10 @@
   .panel__medal{font-size:clamp(2.25rem,9vw,4rem);line-height:1.1}
   .panel__stats{font-size:19px;line-height:1.7;color:#666;font-weight:700}
   #overlay .button{justify-content:center;text-align:center}
-  .panel__code{font-size:52px;font-weight:900;letter-spacing:14px;color:var(--color-blue-dark);text-align:center;
-    padding:16px 10px 16px 24px;background:var(--color-blue-bg);border:3px dashed #35a6dd;border-radius:18px;margin:16px 0}
-  .panel__code-input{width:100%;padding:16px;font-family:inherit;font-size:34px;font-weight:900;
-    letter-spacing:12px;text-align:center;text-transform:uppercase;color:var(--color-blue-dark);
+  .panel__code{font-size:clamp(1.75rem,11vw,3.25rem);font-weight:900;letter-spacing:.22em;white-space:nowrap;color:var(--color-blue-dark);text-align:center;
+    padding:16px 10px 16px calc(10px + .22em);background:var(--color-blue-bg);border:3px dashed #35a6dd;border-radius:18px;margin:16px 0}
+  .panel__code-input{width:100%;padding:16px 16px 16px calc(16px + .3em);font-family:inherit;font-size:clamp(1.5rem,8vw,2.125rem);font-weight:900;
+    letter-spacing:.3em;text-align:center;text-transform:uppercase;color:var(--color-blue-dark);
     border:3px solid var(--color-border);border-radius:18px;outline:none;margin:14px 0}
   .panel__code-input:focus{border-color:#35a6dd}
   .panel__missions{display:grid;grid-template-columns:repeat(10,1fr);gap:7px;margin:16px 0}
@@ -186,13 +185,13 @@
   #rotateHint{position:fixed;inset:auto 12px 220px 12px;z-index:8;display:none;text-align:center;
     background:rgba(255,255,255,.95);border:2px solid var(--color-blue-soft);border-radius:16px;padding:10px;
     font-weight:900;color:var(--color-blue-deep)}
-  @media (orientation:portrait){body.is-touch.is-playing #rotateHint{display:block}}
+  @media (orientation:portrait){body.is-touch.is-playing #rotateHint{display:block;inset:68px 12px auto 12px}}
   @media (max-width:640px){
-    #titleScreen h1{font-size:56px}.menu__preview h1{font-size:40px}
     .button{font-size:18px;padding:13px}.button.button--primary{font-size:20px}
     .panel__keys{font-size:13px}
-    #bannerText{font-size:42px}
-    #intro h2{font-size:40px}#intro .intro__enemies{font-size:22px}#intro .intro__lives{font-size:30px}
+    #bannerText{font-size:clamp(1.75rem,9vw,2.625rem);max-width:100vw;text-align:center;padding:0 8px}
+    #intro h2{font-size:clamp(1.75rem,10vw,2.5rem)}#intro .intro__enemies{font-size:clamp(1.125rem,5.5vw,1.375rem)}#intro .intro__lives{font-size:clamp(1.375rem,7vw,1.875rem)}
+    #overlay{padding:10px}#overlay .panel__card{padding:22px 18px;max-width:100%}
     #hudMission{font-size:15px;padding:6px 16px}
     #hudLeft,#hudRight{font-size:18px;min-width:70px}
     .panel__missions{grid-template-columns:repeat(5,1fr)}

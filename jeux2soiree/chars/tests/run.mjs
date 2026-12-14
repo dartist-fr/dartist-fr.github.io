@@ -325,6 +325,14 @@ p1.turret=Math.PI;
 const endLeft=T.aimEnd(p1,null);
 ok('Visee vers la gauche s arrete au bord', Math.abs(endLeft.x+15)<.01);
 
+/* Responsive : aucun titre/code en taille fixe qui deborde sur petit ecran */
+ok('Responsive : titres et code en clamp vw, pas de 56px fixe',
+  html.includes('#titleScreen h1{font-size:clamp(1.5rem,10.5vw,5.75rem)')&&
+  html.includes('.menu__preview h1{font-size:clamp(1.5rem,11vw,3.125rem)')&&
+  html.includes('.panel__code{font-size:clamp(1.75rem,11vw,3.25rem)')&&
+  !html.includes('#titleScreen h1{font-size:56px}')&&
+  html.includes('inset:68px 12px auto 12px'));
+
 /* Performance simulation */
 G.mission=19; T.startMission();
 const t0=performance.now(); run(60); const ms=performance.now()-t0;
