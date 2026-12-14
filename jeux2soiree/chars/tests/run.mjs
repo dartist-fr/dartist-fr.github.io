@@ -1,0 +1,224 @@
+// Tests automatisés Tanks! — charge le script du jeu avec des stubs
+// DOM/Three.js et simule la logique à pas fixe, sans navigateur.
+// Lancer : node tests/run.mjs
+import { readFileSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const html = readFileSync(join(here, '..', 'index.html'), 'utf8');
+let code = html.match(/<script type="module">([\s\S]*?)<\/script>/)[1];
+code = code.replace("import * as THREE from 'three';", 'const THREE = globalThis.__THREE;');
+code += `\nglobalThis.__T = {G,TYPES,MISSIONS,save,step,startGame,startMission,fire,layMine,
+  explode,killTank,compositionFor,medalFor,shotHits,findRicochet,losBlocked,ARENA,STEP};`;
+writeFileSync(join(here, '.game-under-test.mjs'), code);
+
+/* ---------- Stubs ---------- */
+class V3 { constructor(x=0,y=0,z=0){this.x=x;this.y=y;this.z=z;}
+  set(x,y,z){this.x=x;this.y=y;this.z=z;return this;} }
+class Obj {
+  constructor(){ this.position=new V3(); this.rotation=new V3();
+    this.scale=new V3(1,1,1); this.scale.setScalar=s=>{this.scale.x=this.scale.y=this.scale.z=s;};
+    this.scale.multiplyScalar=s=>{this.scale.x*=s;this.scale.y*=s;this.scale.z*=s;};
+    this.children=[]; this.userData={}; this.visible=true; this.castShadow=false; this.receiveShadow=false; }
+  add(c){this.children.push(c);} remove(c){this.children=this.children.filter(x=>x!==c);}
+  lookAt(){} traverse(f){f(this);this.children.forEach(c=>c.traverse&&c.traverse(f));}
+}
+class Mesh extends Obj { constructor(geo,mat){super();this.geometry=geo;this.material=mat||{};} }
+class Mat { constructor(o={}){Object.assign(this,o);} }
+globalThis.__THREE = {
+  WebGLRenderer: class extends Obj { constructor(){super();this.domElement={addEventListener(){}};this.shadowMap={};}
+    setPixelRatio(){} setSize(){} render(){} },
+  Scene: class extends Obj { add(c){this.children.push(c);} },
+  PerspectiveCamera: class extends Obj { constructor(){super();this.aspect=1;}
+    updateProjectionMatrix(){} },
+  HemisphereLight: Obj, DirectionalLight: class extends Obj {
+    constructor(){super();this.shadow={mapSize:{set(){}},camera:{}};} },
+  Fog: Obj, Color: class { constructor(c){this.c=c;} },
+  Mesh, Group: Obj,
+  BoxGeometry: Obj, CylinderGeometry: Obj, SphereGeometry: Obj,
+  ConeGeometry: Obj, TorusGeometry: Obj, PlaneGeometry: Obj,
+  MeshStandardMaterial: Mat, MeshBasicMaterial: Mat,
+  CanvasTexture: class { constructor(){this.repeat={set(){}};} },
+  RepeatWrapping: 1, SRGBColorSpace: 'srgb',
+  Raycaster: class { setFromCamera(){} },
+  Plane: class { constructor(n,c){this.normal=n;this.constant=c;} },
+  Vector2: V3, Vector3: V3,
+};
+globalThis.__THREE.Raycaster.prototype.ray = { intersectPlane:(p,out)=>{out.set(0,0,0);return out;} };
+
+const els = {};
+const makeEl = () => ({ style:{}, textContent:'', innerHTML:'', onclick:null,
+  classList:{add(){},remove(){},contains:()=>false}, appendChild(){},
+  addEventListener(){}, querySelector:()=>makeEl(), setPointerCapture(){},
+  getBoundingClientRect:()=>({left:0,top:0,width:100,height:100}),
+  getContext:()=>new Proxy({},{get:(t,k)=>k in t?t[k]:()=>{},set:()=>true}) });
+globalThis.document = {
+  getElementById:id=>els[id]??=makeEl(),
+  querySelector:()=>makeEl(), createElement:()=>makeEl(),
+  body:makeEl(), addEventListener:()=>{},
+};
+const store = { 'chars-tanks-save-v1': JSON.stringify({sound:false}) };
+globalThis.localStorage = { getItem:k=>store[k]??null,
+  setItem:(k,v)=>store[k]=v, removeItem:k=>delete store[k] };
+Object.defineProperty(globalThis,'navigator',{value:{getGamepads:()=>[]},configurable:true});
+globalThis.innerWidth = 1600; globalThis.innerHeight = 900;
+globalThis.devicePixelRatio = 1;
+globalThis.addEventListener = ()=>{};
+globalThis.requestAnimationFrame = ()=>{};
+globalThis.window = globalThis;
+
+await import('./.game-under-test.mjs');
+const T = globalThis.__T, { G } = T;
+let pass=0, fail=0;
+const ok=(name,cond)=>{ cond?pass++:fail++;
+  console.log(`${cond?'✅':'❌'} ${name}`); };
+const run=(seconds)=>{ const n=Math.round(seconds/T.STEP);
+  for(let i=0;i<n;i++) T.step(T.STEP); };
+const player=()=>G.tanks.find(t=>t.isPlayer);
+const enemies=()=>G.tanks.filter(t=>!t.isPlayer);
+
+/* ---------- Règles de base ---------- */
+ok('9 types d\'ennemis définis',
+  ['brown','grey','teal','yellow','pink','green','purple','white','black']
+    .every(t=>T.TYPES[t]));
+ok('Joueur : 5 obus / 1 rebond / 2 mines',
+  T.TYPES.player.bullets===5&&T.TYPES.player.bounces===1&&T.TYPES.player.mines===2);
+ok('Vert : 2 roquettes / 2 rebonds, immobile',
+  T.TYPES.green.bullets===2&&T.TYPES.green.bounces===2&&T.TYPES.green.speed===0);
+ok('Noir : roquettes sans rebond, le plus rapide',
+  T.TYPES.black.rocket&&T.TYPES.black.bounces===0&&
+  T.TYPES.black.speed>Math.max(...Object.values(T.TYPES).map(t=>t.speed).filter(s=>s<T.TYPES.black.speed)));
+ok('Médailles 5/10/20/30',
+  T.medalFor(4)===0&&T.medalFor(5)===1&&T.medalFor(10)===2&&
+  T.medalFor(20)===3&&T.medalFor(30)===4);
+ok('Mission 1 = 1 brun, mission 20 = 2 blancs',
+  T.compositionFor(1).join()==='brown'&&T.compositionFor(20).join()==='white,white');
+ok('Mission 50 = 2 noirs', T.compositionFor(50).join()==='black,black');
+ok('Effectifs semi-aléatoires 21→4, 34→5, 61→6, 81→7, 91→8',
+  [21,34,61,81,91].map(m=>T.compositionFor(m).length).join()==='4,5,6,7,8');
+
+/* ---------- Simulation ---------- */
+T.startGame(1);
+ok('Mission 1 : 1 joueur + 1 ennemi', G.tanks.length===2&&enemies().length===1);
+run(1.2); // gel de départ écoulé
+const p=player(), e=enemies()[0];
+p.x=-10;p.z=0;p.turret=0;e.x=10;e.z=0;e.cool=99;
+T.fire(p);
+ok('Tir : 1 obus en vol', G.bullets.length===1);
+run(2.4);
+ok('Obus direct mortel + score', !e.alive&&G.score[0]===1);
+run(1.8);
+ok('Mission accomplie → mission 2', G.mission===2);
+
+/* Rebond mortel sur soi-même */
+T.startGame(1); run(1.2);
+const p2=player(); p2.x=0;p2.z=0;p2.turret=Math.PI/2; // tir vers le mur sud, retour
+enemies()[0].cool=99; enemies()[0].x=13; enemies()[0].z=-8;
+T.fire(p2); run(2.6);
+ok('Son propre obus rebondi peut tuer le joueur', !p2.alive);
+
+/* Limites obus/mines */
+T.startGame(1); run(1.2);
+const p3=player(); p3.turret=-Math.PI/2; enemies()[0].cool=99;
+for(let i=0;i<8;i++){p3.cool=0;T.fire(p3);}
+ok('Maximum 5 obus simultanés', G.bullets.filter(b=>b.owner===p3).length===5);
+T.layMine(p3);T.layMine(p3);T.layMine(p3);
+ok('Maximum 2 mines simultanées', G.mines.filter(m=>m.owner===p3).length===2);
+
+/* Mine : proximité + destruction de bloc bois */
+T.startGame(1); run(1.2);
+const p4=player(), e4=enemies()[0];
+e4.x=5;e4.z=0;e4.cool=99;p4.x=5;p4.z=0;
+T.layMine(p4); p4.x=-12;p4.z=8; // mine sous l'ennemi, armée après 0,7 s
+run(1.0);
+ok('Mine de proximité mortelle', !e4.alive);
+
+/* Obus contre obus : annulation */
+T.startGame(1); run(1.2);
+const p5=player(), e5=enemies()[0];
+p5.x=-8;p5.z=0;p5.turret=0;e5.x=8;e5.z=0;e5.turret=Math.PI;e5.cool=0;
+T.fire(p5); T.fire(e5); run(1.2);
+ok('Obus contre obus : les deux disparaissent, personne ne meurt',
+  G.bullets.length===0&&p5.alive&&e5.alive);
+
+/* Visée par ricochet (IA verte) */
+T.startGame(1); run(1.2);
+G.mission=12; T.startMission(); run(1.2);
+const green=G.tanks.find(t=>t.type==='green');
+ok('Mission 12 : chars verts présents', !!green);
+if(green){
+  const pl=player(); pl.x=green.x; pl.z=green.z+6;
+  const a=T.findRicochet(green,{x:pl.x,z:pl.z});
+  ok('Le vert trouve un angle de tir (direct ou ricochet)', a!==null);
+}
+
+/* Blanc invisible après le poof */
+G.mission=20; T.startMission(); run(1.2);
+const white=G.tanks.find(t=>t.type==='white');
+run(0.6);
+ok('Blanc invisible après ~1,3 s (poof)', !!white&&white.poofed===true);
+
+/* Mort du joueur : ennemis détruits non réapparus */
+T.startGame(1); G.mission=3; T.startMission(); run(1.2);
+const before=enemies().length;
+T.killTank(enemies()[0],player()); run(.1);
+T.killTank(player(),null); run(2.2);
+ok('Après mort : vie perdue, ennemi détruit absent au retour',
+  G.lives===2&&enemies().filter(t=>t.alive).length===before-1);
+
+/* Sauvegarde */
+ok('Sauvegarde écrite (localStorage)', !!store['chars-tanks-save-v1']);
+
+/* Tenue en charge : 60 s de simulation mission 15 sans erreur */
+G.mission=15; T.startMission();
+let crashed=false;
+try{ run(60); }catch(err){ crashed=true; console.log(err); }
+ok('60 s de simulation (mission 15, violets) sans crash', !crashed);
+
+/* Bloc bois destructible par obus */
+T.startGame(1); G.mission=3; T.startMission(); run(1.2);
+const wood=G.blocks.find(b=>b.kind==='B'&&b.x>-4&&b.x<4);
+const pw=player(); pw.x=wood.x-5;pw.z=wood.z;pw.turret=0;
+enemies().forEach(e=>e.cool=99);
+T.fire(pw); run(.8);
+ok('Bloc en bois détruit par un obus', !wood.alive);
+
+/* Trou : bloque les chars, pas les obus */
+G.mission=4; T.startMission(); run(1.2);
+const hole=G.blocks.find(b=>b.kind==='H');
+ok('Mission 4 : trous présents', !!hole);
+if(hole){
+  const ph=player(); ph.x=hole.x-3;ph.z=hole.z;ph.turret=0;
+  enemies().forEach(e=>e.cool=99);
+  T.fire(ph); run(.5);
+  ok('Obus traverse le trou', G.bullets.length===1&&G.bullets[0].x>hole.x);
+}
+
+/* Vie supplémentaire mission 5 + déblocage mission 20 */
+T.startGame(1); G.mission=5; G.lives=3; T.startMission(); run(1.2);
+enemies().slice().forEach(e=>T.killTank(e,player())); run(2.2);
+ok('Mission 5 accomplie : vie supplémentaire + mission 6',
+  G.lives===4&&G.mission===6);
+G.mission=20; T.startMission(); run(1.2);
+enemies().slice().forEach(e=>T.killTank(e,player())); run(2.2);
+ok('Mission 20 : déblocage 21-100 + fin de session',
+  T.save.unlocked100===true&&G.mode==='menu'&&T.save.continueMission===21);
+
+/* 2 joueurs */
+T.startGame(2); run(1.2);
+ok('2 joueurs : deux chars joueurs (bleu + rouge)',
+  G.tanks.filter(t=>t.isPlayer).length===2);
+
+/* Sauvegarde du niveau en cours (reprendre plus tard) */
+T.startGame(1); G.mission=7; G.score[0]=42; G.lives=4; T.startMission();
+ok('Niveau en cours sauvegardé (mission/score/vies)',
+  T.save.continueMission===7&&T.save.continueScore===42&&T.save.continueLives===4);
+
+/* Performance simulation */
+G.mission=19; T.startMission();
+const t0=performance.now(); run(60); const ms=performance.now()-t0;
+ok(`Performance : 60 s de jeu simulées en ${ms.toFixed(0)} ms (< 2000)`, ms<2000);
+
+console.log(`\n${pass} réussis, ${fail} échoués`);
+process.exit(fail?1:0);
