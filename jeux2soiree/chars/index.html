@@ -2179,8 +2179,21 @@ function loop(now){
 document.addEventListener('visibilitychange',()=>{last=performance.now();acc=0;saveProgress();});
 addEventListener('pagehide',saveProgress);
 addEventListener('beforeunload',saveProgress);
+window.__charsStarted=true;
 requestAnimationFrame(loop);
 hud();
+(function(){
+  try{
+    const q=new URLSearchParams(location.search);
+    const code=(q.get('code')||'').toUpperCase();
+    if(/^[A-Z0-9]{4}$/.test(code)){
+      document.getElementById('titleScreen').style.display='none';
+      joinOnlineForm(q.get('duel')==='1');
+      const input=document.getElementById('netCode');
+      if(input)input.value=code;
+    }
+  }catch(e){}
+})();
 </script>
 <script>
 setTimeout(function(){

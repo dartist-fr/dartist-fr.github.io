@@ -312,6 +312,10 @@ ok('CSS : états is-playing/is-touch, aucun .playing/.touch périmé',
   html.includes('body.is-touch.is-playing #touchUI')&&
   !/body(?::not)?\(\.(?:playing|touch)\)|body\.(?:playing|touch)[\s{]/.test(html));
 
+/* Demarrage : le drapeau anti-ecran-erreur est bien pose */
+ok('Drapeau de demarrage pose (pas de faux ecran librairies)',
+  html.includes('window.__charsStarted=true;'));
+
 /* Performance simulation */
 G.mission=19; T.startMission();
 const t0=performance.now(); run(60); const ms=performance.now()-t0;
