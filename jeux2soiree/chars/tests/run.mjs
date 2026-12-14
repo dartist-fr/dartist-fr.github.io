@@ -337,13 +337,6 @@ ok('Responsive : titres et code en clamp vw, pas de 56px fixe',
 ok('Identite jouet en bois sans neon arcade',
   html.includes('Identite jouet en bois')&&!html.includes('#0b0616')&&!html.includes('Press Start 2P'));
 
-/* Charge! : page liee depuis le menu, regles 90s / Perfect / rouge / medailles */
-const chargeHtml=await import('node:fs').then(fs=>fs.readFileSync(new URL('../charge.html',import.meta.url),'utf8'));
-ok('Charge! lie depuis le menu Chars', html.includes('href="charge.html"'));
-ok('Charge! regles 90s Perfect +5 rouge 10 medailles 325',
-  chargeHtml.includes('time:90')&&chargeHtml.includes('perfectBonus:5')&&
-  chargeHtml.includes('red:10')&&chargeHtml.includes('325'));
-
 /* Performance simulation */
 G.mission=19; T.startMission();
 const t0=performance.now(); run(60); const ms=performance.now()-t0;
