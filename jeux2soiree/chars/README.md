@@ -7,6 +7,19 @@ des proportions et de la progression, observées et documentées.
 
 ## État
 
+- **Refonte fidélité + progression (14 décembre 2026, retour de Damien)** :
+  arène entièrement en bois comme l'original (plancher en planches,
+  murs de petits cubes, blocs liège destructibles, lignes de trous,
+  bordure en poutres), layouts de missions redessinés d'après la vidéo
+  de référence fournie par Damien (missions 1-100), écran d'intro de
+  mission à bandeau rouge, HUD bas d'écran (score P1, barre rouge
+  mission/ennemis), visée en pointillés bleus, viseur en X, bannières
+  Start ! / Mission accomplie !. Progression robuste : sauvegarde
+  localStorage + cookie miroir, fusion au chargement, confirmation
+  avant d'écraser « Continuer », checkpoint conservé après game over,
+  sélecteur de missions débloquées. 36 tests automatisés verts.
+  En ligne : https://dartist-fr.github.io/jeux2soiree/chars/
+
 - **Phase 1 — Analyse : validée par Damien le 14 décembre 2026**
 - **Phase 2 — Prototype Tanks! : livré** (`index.html`, ouvrir dans un
   navigateur). Déplacement, tourelle indépendante, obus à rebond,

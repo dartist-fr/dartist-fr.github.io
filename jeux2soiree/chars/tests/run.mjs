@@ -10,7 +10,7 @@ const html = readFileSync(join(here, '..', 'index.html'), 'utf8');
 let code = html.match(/<script type="module">([\s\S]*?)<\/script>/)[1];
 code = code.replace("import * as THREE from 'three';", 'const THREE = globalThis.__THREE;');
 code += `\nglobalThis.__T = {G,TYPES,MISSIONS,save,step,startGame,startMission,fire,layMine,
-  explode,killTank,compositionFor,medalFor,shotHits,findRicochet,losBlocked,ARENA,STEP};`;
+  explode,killTank,compositionFor,medalFor,shotHits,findRicochet,losBlocked,ARENA,STEP,saveProgress,gameOver,layoutFor};`;
 writeFileSync(join(here, '.game-under-test.mjs'), code);
 
 /* ---------- Stubs ---------- */
@@ -42,6 +42,10 @@ globalThis.__THREE = {
   CanvasTexture: class { constructor(){this.repeat={set(){}};} },
   RepeatWrapping: 1, SRGBColorSpace: 'srgb',
   Raycaster: class { setFromCamera(){} },
+  BufferGeometry: class { constructor(){this.attributes={};}
+    setAttribute(n,a){this.attributes[n]=a;} },
+  BufferAttribute: class { constructor(arr,n){this.array=arr;this.itemSize=n;} },
+  Points: Obj, PointsMaterial: Mat,
   Plane: class { constructor(n,c){this.normal=n;this.constant=c;} },
   Vector2: V3, Vector3: V3,
 };
@@ -50,10 +54,11 @@ globalThis.__THREE.Raycaster.prototype.ray = { intersectPlane:(p,out)=>{out.set(
 const els = {};
 const makeEl = () => ({ style:{}, textContent:'', innerHTML:'', onclick:null,
   classList:{add(){},remove(){},contains:()=>false}, appendChild(){},
-  addEventListener(){}, querySelector:()=>makeEl(), setPointerCapture(){},
+  addEventListener(){}, querySelector:()=>makeEl(), querySelectorAll:()=>[], click(){}, setPointerCapture(){},
   getBoundingClientRect:()=>({left:0,top:0,width:100,height:100}),
   getContext:()=>new Proxy({},{get:(t,k)=>k in t?t[k]:()=>{},set:()=>true}) });
 globalThis.document = {
+  cookie:'',
   getElementById:id=>els[id]??=makeEl(),
   querySelector:()=>makeEl(), createElement:()=>makeEl(),
   body:makeEl(), addEventListener:()=>{},
@@ -99,11 +104,11 @@ ok('Effectifs semi-aléatoires 21→4, 34→5, 61→6, 81→7, 91→8',
   [21,34,61,81,91].map(m=>T.compositionFor(m).length).join()==='4,5,6,7,8');
 
 /* ---------- Simulation ---------- */
-T.startGame(1);
+T.startGame(1,true);
 ok('Mission 1 : 1 joueur + 1 ennemi', G.tanks.length===2&&enemies().length===1);
-run(1.2); // gel de départ écoulé
+run(2.8); // gel de départ écoulé
 const p=player(), e=enemies()[0];
-p.x=-10;p.z=0;p.turret=0;e.x=10;e.z=0;e.cool=99;
+p.x=-10;p.z=6.5;p.turret=0;e.x=10;e.z=6.5;e.cool=99;
 T.fire(p);
 ok('Tir : 1 obus en vol', G.bullets.length===1);
 run(2.4);
@@ -112,14 +117,14 @@ run(1.8);
 ok('Mission accomplie → mission 2', G.mission===2);
 
 /* Rebond mortel sur soi-même */
-T.startGame(1); run(1.2);
+T.startGame(1,true); run(2.8);
 const p2=player(); p2.x=0;p2.z=0;p2.turret=Math.PI/2; // tir vers le mur sud, retour
 enemies()[0].cool=99; enemies()[0].x=13; enemies()[0].z=-8;
 T.fire(p2); run(2.6);
 ok('Son propre obus rebondi peut tuer le joueur', !p2.alive);
 
 /* Limites obus/mines */
-T.startGame(1); run(1.2);
+T.startGame(1,true); run(2.8);
 const p3=player(); p3.turret=-Math.PI/2; enemies()[0].cool=99;
 for(let i=0;i<8;i++){p3.cool=0;T.fire(p3);}
 ok('Maximum 5 obus simultanés', G.bullets.filter(b=>b.owner===p3).length===5);
@@ -127,7 +132,7 @@ T.layMine(p3);T.layMine(p3);T.layMine(p3);
 ok('Maximum 2 mines simultanées', G.mines.filter(m=>m.owner===p3).length===2);
 
 /* Mine : proximité + destruction de bloc bois */
-T.startGame(1); run(1.2);
+T.startGame(1,true); run(2.8);
 const p4=player(), e4=enemies()[0];
 e4.x=5;e4.z=0;e4.cool=99;p4.x=5;p4.z=0;
 T.layMine(p4); p4.x=-12;p4.z=8; // mine sous l'ennemi, armée après 0,7 s
@@ -135,16 +140,16 @@ run(1.0);
 ok('Mine de proximité mortelle', !e4.alive);
 
 /* Obus contre obus : annulation */
-T.startGame(1); run(1.2);
+T.startGame(1,true); run(2.8);
 const p5=player(), e5=enemies()[0];
-p5.x=-8;p5.z=0;p5.turret=0;e5.x=8;e5.z=0;e5.turret=Math.PI;e5.cool=0;
-T.fire(p5); T.fire(e5); run(1.2);
+p5.x=-8;p5.z=6.5;p5.turret=0;e5.x=8;e5.z=6.5;e5.turret=Math.PI;e5.cool=0;
+T.fire(p5); T.fire(e5); run(2.8);
 ok('Obus contre obus : les deux disparaissent, personne ne meurt',
   G.bullets.length===0&&p5.alive&&e5.alive);
 
 /* Visée par ricochet (IA verte) */
-T.startGame(1); run(1.2);
-G.mission=12; T.startMission(); run(1.2);
+T.startGame(1,true); run(2.8);
+G.mission=12; T.startMission(); run(2.8);
 const green=G.tanks.find(t=>t.type==='green');
 ok('Mission 12 : chars verts présents', !!green);
 if(green){
@@ -154,13 +159,13 @@ if(green){
 }
 
 /* Blanc invisible après le poof */
-G.mission=20; T.startMission(); run(1.2);
+G.mission=20; T.startMission(); run(2.8);
 const white=G.tanks.find(t=>t.type==='white');
 run(0.6);
 ok('Blanc invisible après ~1,3 s (poof)', !!white&&white.poofed===true);
 
 /* Mort du joueur : ennemis détruits non réapparus */
-T.startGame(1); G.mission=3; T.startMission(); run(1.2);
+T.startGame(1,true); G.mission=3; T.startMission(); run(2.8);
 const before=enemies().length;
 T.killTank(enemies()[0],player()); run(.1);
 T.killTank(player(),null); run(2.2);
@@ -177,15 +182,15 @@ try{ run(60); }catch(err){ crashed=true; console.log(err); }
 ok('60 s de simulation (mission 15, violets) sans crash', !crashed);
 
 /* Bloc bois destructible par obus */
-T.startGame(1); G.mission=3; T.startMission(); run(1.2);
+T.startGame(1,true); G.mission=3; T.startMission(); run(2.8);
 const wood=G.blocks.find(b=>b.kind==='B'&&b.x>-4&&b.x<4);
-const pw=player(); pw.x=wood.x-5;pw.z=wood.z;pw.turret=0;
+const pw=player(); pw.x=wood.x;pw.z=wood.z+5;pw.turret=-Math.PI/2;
 enemies().forEach(e=>e.cool=99);
 T.fire(pw); run(.8);
 ok('Bloc en bois détruit par un obus', !wood.alive);
 
 /* Trou : bloque les chars, pas les obus */
-G.mission=4; T.startMission(); run(1.2);
+G.mission=4; T.startMission(); run(2.8);
 const hole=G.blocks.find(b=>b.kind==='H');
 ok('Mission 4 : trous présents', !!hole);
 if(hole){
@@ -196,24 +201,38 @@ if(hole){
 }
 
 /* Vie supplémentaire mission 5 + déblocage mission 20 */
-T.startGame(1); G.mission=5; G.lives=3; T.startMission(); run(1.2);
+T.startGame(1,true); G.mission=5; G.lives=3; T.startMission(); run(2.8);
 enemies().slice().forEach(e=>T.killTank(e,player())); run(2.2);
 ok('Mission 5 accomplie : vie supplémentaire + mission 6',
   G.lives===4&&G.mission===6);
-G.mission=20; T.startMission(); run(1.2);
+G.mission=20; T.startMission(); run(2.8);
 enemies().slice().forEach(e=>T.killTank(e,player())); run(2.2);
 ok('Mission 20 : déblocage 21-100 + fin de session',
   T.save.unlocked100===true&&G.mode==='menu'&&T.save.continueMission===21);
 
 /* 2 joueurs */
-T.startGame(2); run(1.2);
+T.startGame(2); run(2.8);
 ok('2 joueurs : deux chars joueurs (bleu + rouge)',
   G.tanks.filter(t=>t.isPlayer).length===2);
 
 /* Sauvegarde du niveau en cours (reprendre plus tard) */
-T.startGame(1); G.mission=7; G.score[0]=42; G.lives=4; T.startMission();
+T.startGame(1,true); G.mission=7; G.score[0]=42; G.lives=4; T.startMission();
 ok('Niveau en cours sauvegardé (mission/score/vies)',
   T.save.continueMission===7&&T.save.continueScore===42&&T.save.continueLives===4);
+
+/* Progression jamais perdue */
+ok('Cookie miroir de sauvegarde écrit', document.cookie.includes('chars-save='));
+ok('Missions accomplies mémorisées', T.save.completedMission>=20);
+T.save.continueMission=12;T.save.continueScore=77;T.save.continueLives=2;
+const modeBefore=G.mode, missionBefore=G.mission;
+T.startGame(1); // sans confirmation : ne doit pas écraser
+ok('Nouvelle partie sans confirmation ne perd pas la progression',
+  T.save.continueMission===12&&G.mission===missionBefore);
+G.players=1;G.mission=14;G.score=[90,0];G.lives=-1;T.gameOver();
+ok('Game over : checkpoint conservé mission 14, 3 vies',
+  T.save.continueMission===14&&T.save.continueLives===3&&T.save.highestMission>=14);
+G.mission=17;T.startMission();
+ok('Arène mission 17 : murs de petits blocs', G.blocks.length>40&&G.blocks[0].hw<0.5);
 
 /* Performance simulation */
 G.mission=19; T.startMission();
