@@ -85,9 +85,9 @@
   /* Menu principal : écran blanc type Wii Play, boutons pilule */
   #titleScreen{position:fixed;inset:0;z-index:12;display:flex;flex-direction:column;cursor:pointer;
     background:var(--wood-bg)}
-  #titleScreen .title__center{flex:1;display:flex;flex-direction:column;align-items:center;
+  #titleScreen .title__center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;padding:0 12px;
     justify-content:center;gap:10px;padding:20px}
-  #titleScreen h1{font-size:clamp(2.75rem,12vw,5.75rem);color:var(--color-cream);letter-spacing:3px;
+  #titleScreen h1{font-size:clamp(1.5rem,10.5vw,5.75rem);white-space:nowrap;text-align:center;width:100%;color:var(--color-cream);letter-spacing:3px;
     text-shadow:0 4px 0 rgba(90,20,0,.55)}
   #titleScreen h1 b{color:var(--color-cream);font-weight:900}
   #titleScreen .title__press{margin-top:34px;font-size:26px;font-weight:900;color:var(--color-wood-text);
@@ -744,21 +744,61 @@ function blockMesh(kind){
   const g=new THREE.Group();g.add(m);return g;
 }
 /* Ligne de visée en pointillés bleus, comme l'original */
-const AIM_DOTS=26;
+const AIM_DOTS=64;
 const aimGeo=new THREE.BufferGeometry();
 aimGeo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(AIM_DOTS*3),3));
 const aimLine=new THREE.Points(aimGeo,new THREE.PointsMaterial({
   color:0x2b9be0,size:.30,sizeAttenuation:true,transparent:true,opacity:.95,depthWrite:false}));
 aimLine.visible=false;aimLine.frustumCulled=false;
 scene.add(aimLine);
+/* Point d'arret de la visee : la croix, ou le premier mur sur le trajet */
+function aimEnd(p,targetOverride){
+  const target=targetOverride!==undefined?targetOverride:(touch.aimPoint||mouseWorld());
+  let dx=Math.cos(p.turret),dz=Math.sin(p.turret),maxDist=40;
+  if(target){
+    const vx=target.x-p.x,vz=target.z-p.z,len=Math.hypot(vx,vz);
+    if(len>.01){dx=vx/len;dz=vz/len;maxDist=len;}
+  }
+  let end=maxDist;
+  // bordures de l'arene
+  if(dx>1e-6)end=Math.min(end,(ARENA.w/2-p.x)/dx);
+  if(dx<-1e-6)end=Math.min(end,(-ARENA.w/2-p.x)/dx);
+  if(dz>1e-6)end=Math.min(end,(ARENA.h/2-p.z)/dz);
+  if(dz<-1e-6)end=Math.min(end,(-ARENA.h/2-p.z)/dz);
+  // murs et blocs destructibles (les trous laissent passer)
+  for(const b of G.blocks){
+    if(!b.alive||b.kind==='H')continue;
+    let tmin=0,tmax=end;
+    if(Math.abs(dx)<1e-9){if(p.x<b.x-b.hw||p.x>b.x+b.hw)continue;}
+    else{
+      let t1=(b.x-b.hw-p.x)/dx,t2=(b.x+b.hw-p.x)/dx;
+      if(t1>t2)[t1,t2]=[t2,t1];
+      tmin=Math.max(tmin,t1);tmax=Math.min(tmax,t2);
+      if(tmin>tmax)continue;
+    }
+    if(Math.abs(dz)<1e-9){if(p.z<b.z-b.hd||p.z>b.z+b.hd)continue;}
+    else{
+      let t1=(b.z-b.hd-p.z)/dz,t2=(b.z+b.hd-p.z)/dz;
+      if(t1>t2)[t1,t2]=[t2,t1];
+      tmin=Math.max(tmin,t1);tmax=Math.min(tmax,t2);
+      if(tmin>tmax)continue;
+    }
+    if(tmin>0.4&&tmin<end)end=tmin;
+  }
+  return {x:p.x+dx*end,z:p.z+dz*end,dist:end};
+}
 function updateAimLine(){
   const p=G.tanks.find(t=>t.alive&&t.isPlayer&&t.playerIdx===(NET.role==='guest'?1:0));
   if(!p||(G.mode!=='play'&&G.mode!=='guest')||G.paused){aimLine.visible=false;return;}
-  const tx=p.x+Math.cos(p.turret)*7.5, tz=p.z+Math.sin(p.turret)*7.5;
+  const end=aimEnd(p);
   const pos=aimGeo.attributes.position.array;
+  const spacing=.55;
+  const count=Math.max(1,Math.min(AIM_DOTS,Math.floor(end.dist/spacing)));
   for(let i=0;i<AIM_DOTS;i++){
-    const f=(i+1)/AIM_DOTS;
-    pos[i*3]=p.x+(tx-p.x)*f; pos[i*3+1]=.16; pos[i*3+2]=p.z+(tz-p.z)*f;
+    if(i<count){
+      const f=Math.min(1,(i+1)*spacing/end.dist);
+      pos[i*3]=p.x+(end.x-p.x)*f; pos[i*3+1]=.16; pos[i*3+2]=p.z+(end.z-p.z)*f;
+    }else{pos[i*3]=0;pos[i*3+1]=-10;pos[i*3+2]=0;}
   }
   aimGeo.attributes.position.needsUpdate=true;
   aimLine.visible=true;

@@ -13,7 +13,7 @@ const html = readFileSync(join(here, '..', 'index.html'), 'utf8');
 let code = html.match(/<script type="module">([\s\S]*?)<\/script>/)[1];
 code = code.replace("import * as THREE from 'three';", 'const THREE = globalThis.__THREE;');
 code += `\nglobalThis.__T = {G,TYPES,MISSIONS,save,step,startGame,startMission,fire,layMine,
-  explode,killTank,compositionFor,medalFor,shotHits,findRicochet,losBlocked,ARENA,STEP,saveProgress,gameOver,layoutFor,moveTank,tankFree,TANK_R,NET,makeRoomCode,netSnapshot,netApplyState,startVersus,versusRound};`;
+  explode,killTank,compositionFor,medalFor,shotHits,findRicochet,losBlocked,ARENA,STEP,saveProgress,gameOver,layoutFor,moveTank,tankFree,TANK_R,NET,makeRoomCode,netSnapshot,netApplyState,startVersus,versusRound,aimEnd};`;
 writeFileSync(join(here, '.game-under-test.mjs'), code);
 
 /* ---------- Stubs ---------- */
@@ -239,8 +239,8 @@ ok('Arène mission 17 : murs de petits blocs', G.blocks.length>40&&G.blocks[0].h
 
 /* Hitbox : char coincé dans un mur, obus rasant, roquette rapide */
 T.startGame(1,true); run(2.8);
+const wall=G.blocks.find(b=>b.alive&&b.kind!=='H');
 const ph=player(), eh=enemies()[0];
-const wall=G.blocks.find(b=>b.kind==='S');
 ph.x=wall.x; ph.z=wall.z; ph.vx=4; ph.vz=0; // centre dans le mur
 T.moveTank(ph,1/120);
 ok('Char dans un mur : ressorti, pas coincé', T.tankFree(ph.x,ph.z));
@@ -315,6 +315,15 @@ ok('CSS : états is-playing/is-touch, aucun .playing/.touch périmé',
 /* Demarrage : le drapeau anti-ecran-erreur est bien pose */
 ok('Drapeau de demarrage pose (pas de faux ecran librairies)',
   html.includes('window.__charsStarted=true;'));
+
+/* Visee : s'arrete au mur, va jusqu'a la croix sinon */
+T.startGame(1,true); run(2.8);
+const p1=G.tanks[0]; p1.x=-12;p1.z=0;p1.turret=0;
+const endWall=T.aimEnd(p1,null);
+ok('Visee bornee par l arene ou un mur', endWall.dist<=27&&endWall.x<=15);
+p1.turret=Math.PI;
+const endLeft=T.aimEnd(p1,null);
+ok('Visee vers la gauche s arrete au bord', Math.abs(endLeft.x+15)<.01);
 
 /* Performance simulation */
 G.mission=19; T.startMission();
