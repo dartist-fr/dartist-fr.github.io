@@ -50,36 +50,50 @@
     text-shadow:0 2px 0 rgba(90,20,0,.5)}
   #intro .lives{margin-top:44px;font-size:40px;font-weight:900;color:#1c6ea8;
     text-shadow:0 2px 0 #fff}
-  /* Menu principal */
-  #menu{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;
-    overflow:auto;padding:18px 10px;
-    background:
-      radial-gradient(circle at 18% 22%,rgba(190,170,110,.18) 0 34px,transparent 35px),
-      radial-gradient(circle at 84% 78%,rgba(190,170,110,.18) 0 40px,transparent 41px),
-      radial-gradient(circle at 70% 12%,rgba(190,170,110,.13) 0 24px,transparent 25px),
-      linear-gradient(180deg,#f8f1d6 0%,#f1e4ba 70%,#e9d69e 100%)}
-  .card{width:640px;max-width:96%;text-align:center}
-  .titleBand{background:linear-gradient(180deg,#c0392b,#9b2c1e);border:4px solid #e8b64c;
-    border-radius:22px;padding:20px 16px 16px;box-shadow:0 10px 28px rgba(90,40,0,.35);margin-bottom:18px}
-  h1{margin:0;font-size:66px;font-weight:900;color:#ffe9b0;letter-spacing:3px;line-height:1;
-    text-shadow:0 4px 0 rgba(90,20,0,.55),0 8px 18px rgba(90,40,0,.4)}
-  .sub{color:#ffe9b0;font-weight:800;font-size:18px;margin-top:8px;letter-spacing:.4px}
-  .btn{display:block;width:100%;margin:10px 0;padding:15px 20px;border-radius:999px;
-    border:3px solid #8fc3e8;background:linear-gradient(180deg,#ffffff,#e6f3fc);
-    font-family:inherit;font-size:21px;font-weight:900;color:#1c6ea8;cursor:pointer;
-    box-shadow:0 4px 12px rgba(90,60,20,.22);transition:transform .08s,background .15s}
-  .btn:hover{background:linear-gradient(180deg,#f2faff,#cdeafd);transform:scale(1.025)}
+  /* Menu principal : écran blanc type Wii Play, boutons pilule */
+  #titleScreen{position:fixed;inset:0;z-index:12;display:flex;flex-direction:column;
+    background:linear-gradient(180deg,#ffffff 0%,#f2f7fa 78%,#e3edf2 100%);cursor:pointer}
+  #titleScreen .center{flex:1;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:10px;padding:20px}
+  #titleScreen h1{font-size:92px;color:#4d4d4d;letter-spacing:2px}
+  #titleScreen h1 b{color:#1c9bd8;font-weight:900}
+  #titleScreen .press{margin-top:26px;font-size:24px;font-weight:700;color:#888;
+    animation:blink 1.6s ease-in-out infinite}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+  .wiiBar{height:74px;background:linear-gradient(180deg,#f7f7f7,#dcdcdc);
+    border-top:2px solid #c8c8c8;display:flex;align-items:center;justify-content:space-between;
+    padding:0 34px;color:#777;font-weight:700;font-size:16px}
+  .wiiBar .pillBtn{border:2px solid #b9d9ea;background:#fff;color:#555;border-radius:999px;
+    padding:9px 34px;font-family:inherit;font-weight:800;font-size:17px;cursor:pointer}
+  .wiiBar .pillBtn:hover{border-color:#35a6dd;background:#eaf6fd}
+  #menu{position:fixed;inset:0;z-index:10;display:none;flex-direction:column;
+    background:linear-gradient(180deg,#ffffff 0%,#f2f7fa 78%,#e3edf2 100%)}
+  #menu .main{flex:1;display:flex;align-items:center;justify-content:center;gap:44px;
+    padding:22px;overflow:auto;flex-wrap:wrap}
+  .preview{width:400px;max-width:92vw;text-align:center}
+  .preview .frame{background:#ecd9a8;border:10px solid #dcbd82;border-radius:8px;
+    box-shadow:0 10px 28px rgba(80,70,50,.25);padding:14px}
+  .preview h1{font-size:54px;color:#4d4d4d;letter-spacing:1px;margin:14px 0 2px}
+  .preview h1 b{color:#1c9bd8}
+  .preview .sub{color:#888;font-weight:700;font-size:17px}
+  #records{margin-top:14px;font-size:15.5px;color:#777;font-weight:700;line-height:1.55}
+  .options{width:420px;max-width:94vw}
+  .btn{display:flex;align-items:center;gap:16px;width:100%;margin:12px 0;padding:17px 26px;
+    border-radius:999px;border:3px solid #b9d9ea;
+    background:linear-gradient(180deg,#ffffff,#eef6fb);
+    font-family:inherit;font-size:23px;font-weight:800;color:#555;cursor:pointer;
+    box-shadow:0 3px 10px rgba(90,120,140,.16);transition:border-color .12s,background .12s,transform .08s;
+    text-align:left}
+  .btn:hover{border-color:#35a6dd;background:linear-gradient(180deg,#ffffff,#dff1fc);transform:scale(1.02)}
   .btn:active{transform:scale(.985)}
-  .btn.primary{background:linear-gradient(180deg,#4aa3e0,#1c6ea8);border-color:#ffe9b0;color:#fff;
-    font-size:24px;padding:18px 20px}
-  .btn.primary:hover{background:linear-gradient(180deg,#5db0ea,#247cba)}
-  .btnRow{display:flex;gap:10px}.btnRow .btn{flex:1}
-  #records{margin:14px 0 4px;font-size:16px;color:#7a5c33;font-weight:800}
-  #saveNote{font-size:14px;color:#96804f;font-weight:700}
-  .keys{text-align:left;font-size:14.5px;line-height:1.6;color:#5d4a2c;margin-top:16px;
-    background:rgba(255,255,255,.75);border:2px solid #e2cf96;border-radius:16px;padding:13px 18px}
-  kbd{background:#fff;border:1px solid #cbb877;border-bottom-width:3px;border-radius:6px;
-    padding:0 7px;font-family:inherit;font-weight:800}
+  .btn .dot{flex:0 0 auto;width:34px;height:34px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;color:#fff;font-size:17px;font-weight:900}
+  .btn.primary{border-color:#35a6dd;background:linear-gradient(180deg,#eaf6fd,#cdeafd);color:#14719e}
+  .btnRow{display:flex;gap:12px}.btnRow .btn{flex:1;font-size:19px;padding:14px 18px}
+  .keys{text-align:left;font-size:14.5px;line-height:1.65;color:#666;margin-top:16px;
+    background:#fff;border:2px solid #d7e6ef;border-radius:18px;padding:14px 20px}
+  kbd{background:#f4f4f4;border:1px solid #ccc;border-bottom-width:3px;border-radius:6px;
+    padding:0 7px;font-family:inherit;font-weight:800;color:#555}
   body.playing{cursor:none}
   /* Viseur bleu en X, comme le pointeur de l'original */
   #cross{position:fixed;z-index:7;pointer-events:none;width:36px;height:36px;margin:-18px 0 0 -18px;display:none}
@@ -90,12 +104,13 @@
   #cross i{position:absolute;inset:12px;background:#2b9be0;border-radius:50%;
     box-shadow:0 0 0 2px rgba(255,255,255,.9)}
   #overlay{position:fixed;inset:0;z-index:11;display:none;align-items:center;justify-content:center;
-    background:rgba(243,236,210,.78);backdrop-filter:blur(3px);padding:14px}
-  #overlay .card{background:#fffdf4;border:3px solid #e2cf96;border-radius:26px;padding:28px 34px;
+    background:rgba(240,246,250,.82);backdrop-filter:blur(3px);padding:14px}
+  #overlay .card{background:#ffffff;border:3px solid #b9d9ea;border-radius:26px;padding:28px 34px;
     max-width:600px;box-shadow:0 14px 40px rgba(90,60,20,.3);max-height:94vh;overflow:auto}
-  #overlay h2{margin:0 0 8px;font-size:40px;font-weight:900;color:#b03030}
+  #overlay h2{margin:0 0 8px;font-size:38px;font-weight:900;color:#4d4d4d}
   .medal{font-size:64px;line-height:1.1}
-  .stats{font-size:19px;line-height:1.7;color:#5d4a2c;font-weight:700}
+  .stats{font-size:19px;line-height:1.7;color:#666;font-weight:700}
+  #overlay .btn{justify-content:center;text-align:center}
   .missionGrid{display:grid;grid-template-columns:repeat(10,1fr);gap:7px;margin:16px 0}
   .missionGrid button{padding:10px 0;border-radius:12px;border:2px solid #8fc3e8;cursor:pointer;
     background:linear-gradient(180deg,#ffffff,#e6f3fc);font-family:inherit;font-weight:900;
@@ -128,7 +143,7 @@
     font-weight:900;color:#1c6ea8}
   @media (orientation:portrait){body.touch.playing #rotateHint{display:block}}
   @media (max-width:640px){
-    h1{font-size:44px}.sub{font-size:15px}
+    #titleScreen h1{font-size:56px}.preview h1{font-size:40px}
     .btn{font-size:18px;padding:13px}.btn.primary{font-size:20px}
     .keys{font-size:13px}
     #bannerText{font-size:42px}
@@ -157,37 +172,75 @@
   <div class="enemies" id="introEnemies"></div></div>
   <div class="lives" id="introLives"></div></div>
 <div id="help">ZQSD déplacer · Souris viser · Clic tirer · Clic droit / Espace mine · Échap pause</div>
-<div id="menu"><div class="card">
-  <div class="titleBand"><h1>CHARS !</h1>
-  <div class="sub">🛡️ Bataille de chars en arène · 100 missions 🛡️</div></div>
-  <button class="btn primary" id="btnContinue" style="display:none">Continuer</button>
-  <button class="btn" id="btn1p">▶ &nbsp;Nouvelle partie — 1 joueur</button>
-  <div class="btnRow">
-    <button class="btn" id="btnMissions">🗺️ Missions</button>
-    <button class="btn" id="btn2p">👥 2 joueurs</button>
+<div id="titleScreen">
+  <div class="center">
+    <div><svg width="86" height="54" viewBox="0 0 86 54"><rect x="6" y="34" width="74" height="15" rx="7" fill="#33373c"/><rect x="13" y="22" width="60" height="17" rx="6" fill="#1f7ae0"/><circle cx="43" cy="21" r="14" fill="#1f7ae0"/><rect x="52" y="16" width="32" height="7" rx="3" fill="#33373c"/></svg></div>
+    <h1>CHARS <b>!</b></h1>
+    <div class="press">Appuie pour commencer</div>
   </div>
-  <div class="btnRow">
-    <button class="btn" id="btnHow">? Comment jouer</button>
-    <button class="btn" id="btnSettings">⚙ Paramètres</button>
+  <div class="wiiBar"><span>1 à 2 joueurs</span><span>100 missions</span></div>
+</div>
+<div id="menu">
+  <div class="main">
+    <div class="preview">
+      <div class="frame">
+        <svg viewBox="0 0 360 200" width="100%">
+          <rect x="4" y="4" width="352" height="192" fill="#f0dfae"/>
+          <g fill="#e8cf96" stroke="#b98d4f" stroke-width="1.5">
+            <rect x="120" y="30" width="26" height="26"/><rect x="146" y="30" width="26" height="26"/>
+            <rect x="172" y="30" width="26" height="26"/><rect x="198" y="30" width="26" height="26"/>
+            <rect x="120" y="144" width="26" height="26"/><rect x="146" y="144" width="26" height="26"/>
+            <rect x="172" y="144" width="26" height="26"/><rect x="198" y="144" width="26" height="26"/>
+            <rect x="224" y="56" width="26" height="26"/><rect x="224" y="82" width="26" height="26"/>
+          </g>
+          <g fill="#c99b7d" stroke="#96684a" stroke-width="1.5">
+            <rect x="224" y="30" width="26" height="26"/><rect x="224" y="144" width="26" height="26"/>
+          </g>
+          <g transform="translate(52,86)"><rect x="0" y="16" width="52" height="13" rx="6" fill="#33373c"/>
+            <rect x="6" y="6" width="40" height="14" rx="5" fill="#1f7ae0"/>
+            <circle cx="26" cy="7" r="10" fill="#1f7ae0"/>
+            <rect x="34" y="3" width="26" height="6" rx="3" fill="#33373c"/></g>
+          <g transform="translate(282,86) scale(-1,1)"><rect x="0" y="16" width="52" height="13" rx="6" fill="#33373c"/>
+            <rect x="6" y="6" width="40" height="14" rx="5" fill="#a87c4f"/>
+            <circle cx="26" cy="7" r="10" fill="#a87c4f"/>
+            <rect x="34" y="3" width="26" height="6" rx="3" fill="#33373c"/></g>
+          <g fill="#2b9be0"><circle cx="128" cy="96" r="4"/><circle cx="150" cy="96" r="4"/>
+            <circle cx="172" cy="96" r="4"/><circle cx="194" cy="96" r="4"/><circle cx="216" cy="96" r="4"/></g>
+        </svg>
+      </div>
+      <h1>CHARS <b>!</b></h1>
+      <div class="sub">Détruis tous les chars ennemis de chaque mission.</div>
+      <div id="records"></div>
+    </div>
+    <div class="options">
+      <button class="btn primary" id="btnContinue" style="display:none"></button>
+      <button class="btn" id="btn1p"><span class="dot" style="background:#1f7ae0">1</span>1 joueur</button>
+      <button class="btn" id="btn2p"><span class="dot" style="background:#d92b2b">2</span>2 joueurs</button>
+      <div class="btnRow">
+        <button class="btn" id="btnMissions">Missions</button>
+        <button class="btn" id="btnHow">Comment jouer</button>
+      </div>
+      <div class="keys">
+        <b>Joueur 1</b> — <kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> déplacer · souris viser ·
+        clic tirer · clic droit ou <kbd>Espace</kbd> mine<br>
+        <b>Joueur 2</b> — <kbd>I</kbd><kbd>J</kbd><kbd>K</kbd><kbd>L</kbd> déplacer ·
+        flèches viser · <kbd>Entrée</kbd> tirer · <kbd>Maj droite</kbd> mine<br>
+        <b>Manette</b> — stick gauche déplacer · stick droit viser · RT tirer · LT mine<br>
+        <b>Téléphone</b> — joystick gauche déplacer · touche l'écran à l'endroit où tirer ·
+        bouton MINE
+      </div>
+    </div>
   </div>
-  <div id="records"></div>
-  <div id="saveNote">💾 Ta progression est sauvegardée automatiquement sur cet appareil.</div>
-  <div class="keys">
-    <b>Joueur 1</b> — <kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> déplacer · souris viser ·
-    clic tirer · clic droit ou <kbd>Espace</kbd> mine<br>
-    <b>Joueur 2</b> — <kbd>I</kbd><kbd>J</kbd><kbd>K</kbd><kbd>L</kbd> déplacer ·
-    flèches viser · <kbd>Entrée</kbd> tirer · <kbd>Maj droite</kbd> mine<br>
-    <b>Manette</b> — stick gauche déplacer · stick droit viser · RT tirer · LT mine<br>
-    <b>Téléphone</b> — joystick gauche déplacer · <b>touche l'écran à l'endroit où tirer</b>
-    (maintenir = tir continu) · bouton MINE<br>
-    5 obus et 2 mines à la fois. Un seul coup suffit… même le vôtre, après rebond !
+  <div class="wiiBar">
+    <span id="saveNote">Progression sauvegardée automatiquement</span>
+    <button class="pillBtn" id="btnSettings">Paramètres</button>
   </div>
-</div></div>
+</div>
 
 <div id="touchUI">
   <div class="stick" id="stickMove"><div class="stickLabel">DÉPLACER</div><div class="knob"></div></div>
   <button id="btnMine">💣<br>MINE</button>
-  <div id="rotateHint">📱 Tourne ton téléphone en mode paysage pour mieux jouer !</div>
+  <div id="rotateHint">Tourne ton téléphone en mode paysage pour mieux jouer !</div>
 </div>
 <button id="btnPause">⏸</button>
 <div id="overlay"><div class="card" id="overlayCard"></div></div>
@@ -691,7 +744,7 @@ function showIntro(remaining=null){
   document.getElementById('introEnemies').textContent=
     `Chars ennemis : ${total}`;
   document.getElementById('introLives').textContent=G.players===1
-    ?`🛡️ × ${Math.max(0,G.lives)}`:'👥 À deux !';
+    ?`🛡️ × ${Math.max(0,G.lives)}`:'À deux !';
   intro.style.display='flex';
   G.introT=1.7;
 }
@@ -706,11 +759,11 @@ function hideOverlay(){overlay.style.display='none';
 function refreshMenu(){
   const r=document.getElementById('records');
   r.textContent=save.completedMission>0||save.highestMission>1
-    ?`🏅 Progression : mission ${save.highestMission} atteinte · ${save.completedMission} accomplie${save.completedMission>1?'s':''} · record ${save.bestScore} chars${save.medal?' · '+MEDALS[save.medal]:''}${save.unlocked100?' · missions 21-100 débloquées':''}`
+    ?`Progression : mission ${save.highestMission} atteinte · ${save.completedMission} accomplie${save.completedMission>1?'s':''} · record ${save.bestScore} chars${save.medal?' · '+MEDALS[save.medal]:''}${save.unlocked100?' · missions 21-100 débloquées':''}`
     :'Aucune progression pour le moment — à toi de jouer !';
   const c=document.getElementById('btnContinue');
   if(save.continueMission>1||save.continueScore>0){c.style.display='block';
-    c.textContent=`▶ Continuer — Mission ${save.continueMission} · score ${save.continueScore} · vies ${save.continueLives}`;}
+    c.innerHTML=`<span class="dot" style="background:#35a6dd">▶</span>Continuer — Mission ${save.continueMission} · score ${save.continueScore} · vies ${save.continueLives}`;}
   else c.style.display='none';
 }
 function showMissions(){
@@ -720,7 +773,7 @@ function showMissions(){
     const done=m<=save.completedMission, open=m<=max;
     cells+=`<button data-mission="${m}" class="${done?'done':''}" ${open?'':'disabled'}>${done?'✓ ':''}${m}</button>`;
   }
-  showOverlay(`<h2>🗺️ Missions</h2>
+  showOverlay(`<h2>Missions</h2>
     <div class="stats">Choisis une mission débloquée.<br>
     Progression : <b>${save.completedMission} / 100</b> missions accomplies.</div>
     <div class="missionGrid">${cells}</div>
@@ -832,7 +885,14 @@ function startMission(keepDestroyed=false){
   const spawns=[[12,-6],[12,6],[12.5,0],[7,-6.5],[7,6.5],[0,-6.5],[0,6.5],[12,-3],[12,3],[-12,-6]];
   comp.forEach((type,i)=>{
     if(G.destroyed.has(i)) return;
-    const [x,z]=spawns[i%spawns.length];
+    let [x,z]=spawns[i%spawns.length];
+    if(!tankFree(x,z)){
+      outer: for(let r=.6;r<4;r+=.6)
+        for(let a=0;a<12;a++){
+          const nx=x+Math.cos(a/12*6.283)*r, nz=z+Math.sin(a/12*6.283)*r;
+          if(tankFree(nx,nz)){x=nx;z=nz;break outer;}
+        }
+    }
     const t=addTank(type,x,z); t.spawnIdx=i; t.hull=t.turret=Math.PI;
   });
   G.mode='play'; G.endT=0; G.paused=false; G.freezeT=2.6;
@@ -847,7 +907,7 @@ function startGame(players,confirmed=false){
       <div class="stats">Tu as une partie en cours :<br>
       <b>Mission ${save.continueMission} · score ${save.continueScore} · vies ${save.continueLives}</b><br><br>
       Recommencer à la mission 1 remplacera ce « Continuer »,<br>
-      mais tes missions débloquées (${save.completedMission} accomplie${save.completedMission>1?'s':''}) resteront accessibles dans 🗺️ Missions.</div>
+      mais tes missions débloquées (${save.completedMission} accomplie${save.completedMission>1?'s':''}) resteront accessibles dans Missions.</div>
       <button class="btn primary" id="ngContinue">▶ Continuer ma partie</button>
       <button class="btn" id="ngNew">Recommencer à zéro</button>
       <button class="btn" id="ngBack">Retour</button>`);
@@ -876,6 +936,11 @@ document.getElementById('btnContinue').onclick=()=>{
   document.body.classList.add('playing');startMission();
 };
 refreshMenu();
+document.getElementById('titleScreen').addEventListener('click',()=>{
+  document.getElementById('titleScreen').style.display='none';
+  document.getElementById('menu').style.display='flex';
+  refreshMenu();
+});
 
 /* ============ Collisions ============ */
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -883,27 +948,75 @@ function circleHitsBlock(x,z,r,b){
   const cx=clamp(x,b.x-b.hw,b.x+b.hw), cz=clamp(z,b.z-b.hd,b.z+b.hd);
   return (x-cx)**2+(z-cz)**2 < r*r;
 }
+/* Hitbox d'un char : cercle de rayon TANK_R pour les murs (glissement),
+   rectangle orienté de la coque pour les obus (voir bulletHitsTank). */
+function resolveTankBlocks(t){
+  t.x=clamp(t.x,-ARENA.w/2+TANK_R,ARENA.w/2-TANK_R);
+  t.z=clamp(t.z,-ARENA.h/2+TANK_R,ARENA.h/2-TANK_R);
+  for(let iter=0;iter<3;iter++){
+    let moved=false;
+    for(const b of G.blocks){
+      if(!b.alive)continue;
+      const cx=clamp(t.x,b.x-b.hw,b.x+b.hw), cz=clamp(t.z,b.z-b.hd,b.z+b.hd);
+      let dx=t.x-cx, dz=t.z-cz;
+      const d2=dx*dx+dz*dz;
+      if(d2>=TANK_R*TANK_R)continue;
+      if(d2>1e-9){
+        const d=Math.sqrt(d2), push=TANK_R-d+.002;
+        t.x+=dx/d*push; t.z+=dz/d*push;
+      }else{
+        /* centre dans le bloc : sortir par la face libre la plus proche
+           (évite de ressortir dans le bloc voisin d'un mur en segments) */
+        const exits=[
+          {x:b.x-b.hw-TANK_R-.01,z:t.z,d:t.x-(b.x-b.hw)},
+          {x:b.x+b.hw+TANK_R+.01,z:t.z,d:(b.x+b.hw)-t.x},
+          {x:t.x,z:b.z-b.hd-TANK_R-.01,d:t.z-(b.z-b.hd)},
+          {x:t.x,z:b.z+b.hd+TANK_R+.01,d:(b.z+b.hd)-t.z},
+        ].sort((a,b2)=>a.d-b2.d);
+        const free=exits.find(e=>!G.blocks.some(o=>o.alive&&o!==b&&
+          circleHitsBlock(e.x,e.z,TANK_R-.01,o)));
+        const e=free||exits[0];
+        t.x=e.x; t.z=e.z;
+      }
+      moved=true;
+    }
+    t.x=clamp(t.x,-ARENA.w/2+TANK_R,ARENA.w/2-TANK_R);
+    t.z=clamp(t.z,-ARENA.h/2+TANK_R,ARENA.h/2-TANK_R);
+    if(!moved)break;
+  }
+}
+function tankFree(x,z){
+  if(Math.abs(x)>ARENA.w/2-TANK_R||Math.abs(z)>ARENA.h/2-TANK_R)return false;
+  return !G.blocks.some(b=>b.alive&&circleHitsBlock(x,z,TANK_R,b));
+}
 function moveTank(t,dt){
-  let nx=t.x+t.vx*dt, nz=t.z+t.vz*dt;
-  nx=clamp(nx,-ARENA.w/2+TANK_R,ARENA.w/2-TANK_R);
-  nz=clamp(nz,-ARENA.h/2+TANK_R,ARENA.h/2-TANK_R);
-  // résolution axe par axe : glissement le long des murs
-  for(const b of G.blocks){ if(!b.alive)continue;
-    if(circleHitsBlock(nx,t.z,TANK_R,b)) nx=t.x; }
-  for(const b of G.blocks){ if(!b.alive)continue;
-    if(circleHitsBlock(nx,nz,TANK_R,b)) nz=t.z; }
-  t.x=nx; t.z=nz;
-  // poussée entre chars (les mobiles poussent les fixes, comme l'original)
-  for(const o of G.tanks){ if(o===t||!o.alive)continue;
-    const dx=o.x-t.x,dz=o.z-t.z,d=Math.hypot(dx,dz),min=TANK_R*2;
-    if(d>0.001&&d<min){
-      const push=(min-d);
-      const oMovable=o.speed>0, tMovable=t.speed>0;
-      if(oMovable&&tMovable){o.x+=dx/d*push/2;o.z+=dz/d*push/2;t.x-=dx/d*push/2;t.z-=dz/d*push/2;}
-      else if(!oMovable&&tMovable){o.x+=dx/d*push;o.z+=dz/d*push;}
-      o.x=clamp(o.x,-ARENA.w/2+TANK_R,ARENA.w/2-TANK_R);
-      o.z=clamp(o.z,-ARENA.h/2+TANK_R,ARENA.h/2-TANK_R);
-      for(const b of G.blocks){if(b.alive&&circleHitsBlock(o.x,o.z,TANK_R,b)){o.x-=dx/d*push;o.z-=dz/d*push;}}
+  t.x+=t.vx*dt; t.z+=t.vz*dt;
+  resolveTankBlocks(t);
+  /* Poussée entre chars : les mobiles poussent les fixes, comme
+     l'original, sans jamais coincer un char dans un mur. */
+  for(const o of G.tanks){
+    if(o===t||!o.alive)continue;
+    let dx=o.x-t.x, dz=o.z-t.z;
+    let d=Math.hypot(dx,dz);
+    const min=TANK_R*2;
+    if(d>=min)continue;
+    if(d<1e-4){dx=1;dz=0;d=1;}
+    const push=min-d, ux=dx/d, uz=dz/d;
+    const oMovable=o.speed>0, tMovable=t.speed>0;
+    if(oMovable&&tMovable){
+      o.x+=ux*push/2;o.z+=uz*push/2;t.x-=ux*push/2;t.z-=uz*push/2;
+    }else if(!oMovable&&tMovable){
+      o.x+=ux*push;o.z+=uz*push;
+    }else if(oMovable&&!tMovable){
+      t.x-=ux*push;t.z-=uz*push;
+    }
+    resolveTankBlocks(o);
+    resolveTankBlocks(t);
+    /* si le mur empêche la séparation, reculer le pousseur */
+    dx=o.x-t.x;dz=o.z-t.z;d=Math.hypot(dx,dz);
+    if(d<min&&d>1e-4&&tMovable){
+      t.x-=dx/d*(min-d);t.z-=dz/d*(min-d);
+      resolveTankBlocks(t);
     }
   }
 }
@@ -1029,14 +1142,14 @@ function checkEnd(){
           save.continueMission=21;save.continueScore=G.score[0];save.continueLives=G.lives;persist();
           G.mode='menu';document.body.classList.remove('playing');
           showResults('Mission 20 accomplie !',
-            `Score : <b>${G.score[0]}</b><br>🎉 Les missions <b>21 à 100</b> sont débloquées !<br>`+
+            `Score : <b>${G.score[0]}</b><br>Les missions <b>21 à 100</b> sont débloquées !<br>`+
             `Utilisez « Continuer » pour vous y attaquer.`,3);
           refreshMenu();return;
         }
         if(done>=100){
           save.completedMission=100;save.continueMission=100;save.continueScore=G.score[0];save.continueLives=G.lives;persist();
           G.mode='menu';document.body.classList.remove('playing');
-          showResults('🏆 Jeu terminé !',
+          showResults('Jeu terminé !',
             `Les 100 missions sont accomplies !<br>Score final : <b>${G.score[0]}</b>`,4);
           refreshMenu();return;
         }
@@ -1089,7 +1202,7 @@ function gameOver(){
     `Joueur ${G.score[0]>G.score[1]?1:2} remporte la partie !`):'';
   showResults('Partie terminée',
     `Mission atteinte : <b>${reached}</b><br>`+
-    (G.players===1?`Score : <b>${score}</b> chars détruits<br>💾 Progression conservée : « Continuer » te ramènera à la mission ${reached} avec 3 vies.`
+    (G.players===1?`Score : <b>${score}</b> chars détruits<br>Progression conservée : « Continuer » te ramènera à la mission ${reached} avec 3 vies.`
                   :`J1 : <b>${G.score[0]}</b> · J2 : <b>${G.score[1]}</b><br>${winner}`),
     G.players===1?medalFor(reached-1):0);
   refreshMenu();
@@ -1238,6 +1351,86 @@ function compact(arr,keep,onDrop){
   arr.length=w;
 }
 function countOwned(arr,owner){let n=0;for(const x of arr)if(x.owner===owner)n++;return n;}
+/* --- Collision balayée des obus --- */
+const BULLET_R=.13;
+function segAABB(x,z,dx,dz,minx,minz,maxx,maxz){
+  let tmin=0,tmax=1,axis=-1;
+  if(Math.abs(dx)<1e-9){ if(x<minx||x>maxx)return null; }
+  else{
+    let t1=(minx-x)/dx,t2=(maxx-x)/dx;
+    if(t1>t2)[t1,t2]=[t2,t1];
+    if(t1>tmin){tmin=t1;axis=0;}
+    tmax=Math.min(tmax,t2); if(tmin>tmax)return null;
+  }
+  if(Math.abs(dz)<1e-9){ if(z<minz||z>maxz)return null; }
+  else{
+    let t1=(minz-z)/dz,t2=(maxz-z)/dz;
+    if(t1>t2)[t1,t2]=[t2,t1];
+    if(t1>tmin){tmin=t1;axis=1;}
+    tmax=Math.min(tmax,t2); if(tmin>tmax)return null;
+  }
+  return {t:tmin,axis};
+}
+/* Hitbox obus d'un char : rectangle orienté de la coque
+   (longueur 1,5 / largeur 1,24, comme le modèle visible). */
+function segTank(x,z,dx,dz,t){
+  const c=Math.cos(-t.hull),sn=Math.sin(-t.hull);
+  const lx=(x-t.x)*c-(z-t.z)*sn, lz=(x-t.x)*sn+(z-t.z)*c;
+  const ldx=dx*c-dz*sn, ldz=dx*sn+dz*c;
+  return segAABB(lx,lz,ldx,ldz,-.75-BULLET_R,-.62-BULLET_R,.75+BULLET_R,.62+BULLET_R);
+}
+function moveBullet(b,dt){
+  let remaining=dt;
+  for(let guard=0;guard<4&&remaining>0&&!b.dead;guard++){
+    const dx=b.vx*remaining, dz=b.vz*remaining;
+    let best=null; // {t, kind, axis, obj}
+    /* bordures de l'arène */
+    const bx=ARENA.w/2-BULLET_R, bz=ARENA.h/2-BULLET_R;
+    if(dx>0){const t=(bx-b.x)/dx; if(t>=0&&t<=1)best={t,kind:'wall',axis:0};}
+    if(dx<0){const t=(-bx-b.x)/dx; if(t>=0&&t<=1&&(!best||t<best.t))best={t,kind:'wall',axis:0};}
+    if(dz>0){const t=(bz-b.z)/dz; if(t>=0&&t<=1&&(!best||t<best.t))best={t,kind:'wall',axis:1};}
+    if(dz<0){const t=(-bz-b.z)/dz; if(t>=0&&t<=1&&(!best||t<best.t))best={t,kind:'wall',axis:1};}
+    /* blocs */
+    for(const bl of G.blocks){
+      if(!bl.alive||bl.kind==='H')continue;
+      const hit=segAABB(b.x,b.z,dx,dz,bl.x-bl.hw-BULLET_R,bl.z-bl.hd-BULLET_R,
+                        bl.x+bl.hw+BULLET_R,bl.z+bl.hd+BULLET_R);
+      if(hit&&(!best||hit.t<best.t))best={t:hit.t,kind:bl.kind==='B'?'cork':'wall',axis:hit.axis,obj:bl};
+    }
+    /* chars */
+    for(const t of G.tanks){
+      if(!t.alive)continue;
+      if(t===b.owner&&b.age<.22)continue;
+      const hit=segTank(b.x,b.z,dx,dz,t);
+      if(hit&&(!best||hit.t<best.t))best={t:hit.t,kind:'tank',obj:t};
+    }
+    /* mines */
+    for(const m of G.mines){
+      if(m.dead)continue;
+      const fx=b.x-m.x,fz=b.z-m.z;
+      const A=dx*dx+dz*dz; if(A<1e-12)continue;
+      const B=2*(fx*dx+fz*dz), C=fx*fx+fz*fz-.42*.42;
+      const disc=B*B-4*A*C; if(disc<0)continue;
+      const t=(-B-Math.sqrt(disc))/(2*A);
+      if(t>=0&&t<=1&&(!best||t<best.t))best={t,kind:'mine',obj:m};
+    }
+    if(!best){b.x+=dx;b.z+=dz;break;}
+    b.x+=dx*best.t; b.z+=dz*best.t;
+    remaining*=1-best.t;
+    if(best.kind==='tank'){b.dead=true;killTank(best.obj,b.owner);break;}
+    if(best.kind==='mine'){best.obj.timer=0;b.dead=true;break;}
+    if(best.kind==='cork'){
+      best.obj.alive=false;best.obj.mesh.visible=false;
+      explode(best.obj.x,best.obj.z,.9);b.dead=true;break;
+    }
+    /* rebond mur / bloc solide */
+    if(b.bounces<=0){b.dead=true;break;}
+    b.bounces--; sfx.bounce();
+    if(best.axis===0)b.vx*=-1; else b.vz*=-1;
+    /* décoller de la surface pour éviter de re-toucher aussitôt */
+    b.x+=b.vx*0.0015; b.z+=b.vz*0.0015;
+  }
+}
 function step(dt){
   G.time+=dt;
   if(G.bannerT>0){G.bannerT-=dt;if(G.bannerT<=0){
@@ -1276,7 +1469,8 @@ function step(dt){
       G.tracks.push({mesh:m,life:t.invisible?5:2.6});
     }
   }
-  /* obus */
+  /* obus : collision balayée sur le segment parcouru pendant le pas,
+     aucun tunnel possible, même pour les roquettes. */
   for(const b of G.bullets){
     if(b.dead)continue;
     b.age+=dt;
@@ -1286,43 +1480,13 @@ function step(dt){
       m.position.set(b.x,.68,b.z);worldGroup.add(m);
       G.particles.push({mesh:m,vx:0,vy:.5,vz:0,life:.3,grav:0,grow:1.4,fade:true});
     }
-    let nx=b.x+b.vx*dt, nz=b.z+b.vz*dt;
-    let bounced=false;
-    if(nx<-ARENA.w/2+.12||nx>ARENA.w/2-.12){b.vx*=-1;bounced=true;nx=b.x+b.vx*dt;}
-    if(nz<-ARENA.h/2+.12||nz>ARENA.h/2-.12){b.vz*=-1;bounced=true;nz=b.z+b.vz*dt;}
-    for(const bl of G.blocks){
-      if(!bl.alive||bl.kind==='H')continue;
-      if(Math.abs(nx-bl.x)<bl.hw+.1&&Math.abs(nz-bl.z)<bl.hd+.1){
-        const px=bl.hw+.1-Math.abs(nx-bl.x), pz=bl.hd+.1-Math.abs(nz-bl.z);
-        if(bl.kind==='B'){bl.alive=false;bl.mesh.visible=false;explode(bl.x,bl.z,.9);b.dead=true;}
-        else{
-          if(px<pz)b.vx*=-1;else b.vz*=-1;
-          bounced=true; nx=b.x+b.vx*dt; nz=b.z+b.vz*dt;
-        }
-        break;
-      }
-    }
-    if(bounced){
-      if(b.bounces<=0){b.dead=true;}
-      else{b.bounces--;sfx.bounce();}
-    }
-    b.x=nx;b.z=nz;
-    if(b.dead)continue;
-    // mines touchées
-    for(const m of G.mines)
-      if(!m.dead&&Math.hypot(m.x-b.x,m.z-b.z)<.42){m.timer=0;b.dead=true;}
-    // chars touchés (soi-même inclus après rebond)
-    for(const t of G.tanks){
-      if(!t.alive)continue;
-      if(t===b.owner&&b.age<.18)continue;
-      if(Math.hypot(t.x-b.x,t.z-b.z)<TANK_R+.08){b.dead=true;killTank(t,b.owner);break;}
-    }
+    moveBullet(b,dt);
   }
   // obus contre obus : annulation mutuelle
   for(let i=0;i<G.bullets.length;i++)for(let j=i+1;j<G.bullets.length;j++){
     const a=G.bullets[i],c=G.bullets[j];
     if(a.dead||c.dead||a.owner===c.owner)continue;
-    if(Math.hypot(a.x-c.x,a.z-c.z)<.3){a.dead=c.dead=true;sfx.bounce();}
+    if(Math.hypot(a.x-c.x,a.z-c.z)<.34){a.dead=c.dead=true;sfx.bounce();}
   }
   compact(G.bullets,b=>!b.dead,b=>worldGroup.remove(b.mesh));
   /* mines */

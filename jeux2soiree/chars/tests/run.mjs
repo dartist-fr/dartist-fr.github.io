@@ -10,7 +10,7 @@ const html = readFileSync(join(here, '..', 'index.html'), 'utf8');
 let code = html.match(/<script type="module">([\s\S]*?)<\/script>/)[1];
 code = code.replace("import * as THREE from 'three';", 'const THREE = globalThis.__THREE;');
 code += `\nglobalThis.__T = {G,TYPES,MISSIONS,save,step,startGame,startMission,fire,layMine,
-  explode,killTank,compositionFor,medalFor,shotHits,findRicochet,losBlocked,ARENA,STEP,saveProgress,gameOver,layoutFor};`;
+  explode,killTank,compositionFor,medalFor,shotHits,findRicochet,losBlocked,ARENA,STEP,saveProgress,gameOver,layoutFor,moveTank,tankFree,TANK_R};`;
 writeFileSync(join(here, '.game-under-test.mjs'), code);
 
 /* ---------- Stubs ---------- */
@@ -233,6 +233,33 @@ ok('Game over : checkpoint conservé mission 14, 3 vies',
   T.save.continueMission===14&&T.save.continueLives===3&&T.save.highestMission>=14);
 G.mission=17;T.startMission();
 ok('Arène mission 17 : murs de petits blocs', G.blocks.length>40&&G.blocks[0].hw<0.5);
+
+/* Hitbox : char coincé dans un mur, obus rasant, roquette rapide */
+T.startGame(1,true); run(2.8);
+const ph=player(), eh=enemies()[0];
+const wall=G.blocks.find(b=>b.kind==='S');
+ph.x=wall.x; ph.z=wall.z; ph.vx=4; ph.vz=0; // centre dans le mur
+T.moveTank(ph,1/120);
+ok('Char dans un mur : ressorti, pas coincé', T.tankFree(ph.x,ph.z));
+ph.x=wall.x-wall.hw-T.TANK_R+.02; ph.z=wall.z; ph.vx=4.4; ph.vz=0;
+for(let i=0;i<60;i++)T.moveTank(ph,1/120);
+ok('Char poussé contre un mur : glisse sans traverser ni coincer',
+  ph.x<=wall.x-wall.hw-T.TANK_R+.05&&T.tankFree(ph.x,ph.z));
+/* obus qui rase le coin de la coque (hors ancien cercle, dans le rectangle) */
+T.startGame(1,true); run(2.8);
+const pg=player(), eg=enemies()[0];
+pg.x=-10;pg.z=6.5;pg.turret=0;eg.x=8;eg.z=6.5+.58;eg.hull=0;eg.cool=99;
+T.fire(pg); run(2.2);
+ok('Obus rasant le coin de la coque : touche', !eg.alive);
+/* roquette rapide contre un mur : pas de tunnel */
+G.mission=5; T.startMission(); run(2.8);
+const teal=G.tanks.find(x=>x.type==='teal');
+const pr=player(); pr.x=-12;pr.z=0;pr.turret=0;
+teal.x=-8;teal.z=0;teal.turret=0;teal.cool=0;
+enemies().forEach(e=>{e.cool=99;});
+teal.cool=0; T.fire(teal); run(1.6);
+ok('Roquette : rebondit/meurt au mur sans traverser l\'arène',
+  G.bullets.every(b=>Math.abs(b.x)<=15&&Math.abs(b.z)<=9.5));
 
 /* Performance simulation */
 G.mission=19; T.startMission();
