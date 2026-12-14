@@ -7,19 +7,38 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Chars ! — Bataille de chars en arène</title>
 <style>
+  /* ===== Design tokens ===== */
+  :root{
+    --font-main:'Segoe UI',system-ui,-apple-system,Roboto,'Helvetica Neue',Arial,sans-serif;
+    --color-blue:#1c9bd8; --color-blue-dark:#14719e; --color-blue-deep:#1c6ea8;
+    --color-blue-soft:#5aa7dd; --color-blue-pale:#dceefb; --color-blue-bg:#eaf6fd;
+    --color-red:#c0392b; --color-red-dark:#9b2c1e; --color-red-bar:#b02a20;
+    --color-gold:#e8b64c; --color-gold-text:#f7b500; --color-cream:#ffe9b0;
+    --color-wood-1:#f4e3b2; --color-wood-2:#ecd9a8; --color-wood-3:#e2c98d;
+    --color-wood-text:#7a5c33; --color-ink:#4d4d4d; --color-grey:#888;
+    --color-card:#ffffff; --color-border:#b9d9ea;
+    --shadow-card:0 8px 22px rgba(90,60,20,.35);
+    --shadow-button:0 3px 8px rgba(60,90,110,.22);
+    --radius-pill:999px; --radius-card:1.125rem; --radius-button:.875rem;
+    --space-xs:.5rem; --space-s:.875rem; --space-m:1.25rem; --space-l:2rem;
+    --wood-bg:
+      repeating-linear-gradient(0deg,rgba(150,110,55,.20) 0 2px,transparent 2px 92px),
+      repeating-linear-gradient(90deg,rgba(150,110,55,.10) 0 2px,transparent 2px 240px),
+      linear-gradient(180deg,var(--color-wood-1),var(--color-wood-2) 60%,var(--color-wood-3));
+  }
   *{box-sizing:border-box} html,body{margin:0;height:100%;overflow:hidden;
     background:#f3ecd2;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;color:#4a3b28}
   #game{position:fixed;inset:0} canvas{display:block}
   /* HUD façon original : score P1 en bas à gauche, barre rouge mission en bas au centre */
   .hud{position:fixed;left:0;right:0;bottom:10px;display:flex;align-items:flex-end;
     justify-content:space-between;padding:0 14px;pointer-events:none;z-index:5}
-  #hudLeft{background:linear-gradient(180deg,#ffffff,#dceefb);border:3px solid #5aa7dd;
-    border-radius:999px;padding:5px 22px 7px;font-weight:900;font-size:26px;color:#1c9bd8;
+  #hudLeft{background:linear-gradient(180deg,#ffffff,var(--color-blue-pale));border:3px solid var(--color-blue-soft);
+    border-radius:999px;padding:5px 22px 7px;font-weight:900;font-size:26px;color:var(--color-blue);
     box-shadow:0 3px 8px rgba(90,60,20,.35);min-width:128px;text-align:center;line-height:1.05}
-  #hudLeft small{font-size:15px;letter-spacing:1px;color:#5aa7dd;margin-right:10px;
+  #hudLeft small{font-size:15px;letter-spacing:1px;color:var(--color-blue-soft);margin-right:10px;
     vertical-align:3px}
-  #hudMission{background:linear-gradient(180deg,#c0392b,#96281b);border:2px solid #e8b64c;
-    border-radius:8px;padding:7px 34px;font-weight:900;font-size:19px;color:#ffe9b0;
+  #hudMission{background:linear-gradient(180deg,var(--color-red),#96281b);border:2px solid var(--color-gold);
+    border-radius:8px;padding:7px 34px;font-weight:900;font-size:19px;color:var(--color-cream);
     letter-spacing:.5px;box-shadow:0 3px 8px rgba(90,60,20,.4);text-shadow:0 1px 2px rgba(0,0,0,.4)}
   #hudRight{background:linear-gradient(180deg,#ffffff,#fde8e8);border:3px solid #dd5a5a;
     border-radius:14px;padding:4px 16px 6px;font-weight:900;font-size:22px;color:#b03030;
@@ -28,18 +47,18 @@
   /* Bannière centrale : Start! / Mission accomplie ! */
   #banner{position:fixed;inset:0;display:flex;flex-direction:column;gap:14px;align-items:center;
     justify-content:center;pointer-events:none;z-index:6}
-  #bannerText{font-size:64px;font-weight:900;color:#fff3d6;letter-spacing:1px;opacity:0;
+  #bannerText{font-size:clamp(2.25rem,9vw,4rem);font-weight:900;color:#fff3d6;letter-spacing:1px;opacity:0;
     text-shadow:0 3px 0 #d35400,0 5px 0 rgba(160,60,0,.55),0 10px 22px rgba(90,40,0,.45);
     transition:opacity .18s,transform .18s;transform:scale(.8)}
   #bannerSub{background:linear-gradient(180deg,#ffffff,#e8eef2);border:3px solid #9fb6c4;
     border-radius:18px;padding:12px 44px 16px;opacity:0;transition:opacity .18s;
     box-shadow:0 8px 22px rgba(90,60,20,.35);text-align:center}
-  #bannerSub .destroyedTitle{font-size:26px;font-weight:900;color:#4d4d4d;letter-spacing:.5px}
-  #bannerSub .destroyedScore{font-size:44px;font-weight:900;color:#1c9bd8;line-height:1.1}
-  #bannerSub .destroyedScore small{font-size:24px;margin-right:18px}
-  #banner.cleared #bannerText{width:100%;text-align:center;padding:14px 0;
+  #bannerSub .destroyed__title{font-size:26px;font-weight:900;color:var(--color-ink);letter-spacing:.5px}
+  #bannerSub .destroyed__score{font-size:44px;font-weight:900;color:var(--color-blue);line-height:1.1}
+  #bannerSub .destroyed__score small{font-size:24px;margin-right:18px}
+  #banner.banner--cleared #bannerText{width:100%;text-align:center;padding:14px 0;
     background:linear-gradient(180deg,rgba(255,250,220,.82),rgba(245,230,180,.78));
-    color:#f7b500;text-shadow:0 2px 0 #7a4d00,0 0 3px #7a4d00,0 6px 16px rgba(90,50,0,.35)}
+    color:var(--color-gold-text);text-shadow:0 2px 0 #7a4d00,0 0 3px #7a4d00,0 6px 16px rgba(90,50,0,.35)}
   /* Écran d'intro de mission : fond crème, bandeau rouge, vies */
   #intro{position:fixed;inset:0;z-index:9;display:none;flex-direction:column;align-items:center;
     justify-content:center;pointer-events:none;
@@ -48,79 +67,70 @@
       radial-gradient(circle at 75% 70%,rgba(190,170,110,.16) 0 26px,transparent 27px),
       radial-gradient(circle at 60% 15%,rgba(190,170,110,.13) 0 20px,transparent 21px),
       linear-gradient(180deg,#f7f0d4,#efe3ba)}
-  #intro .band{width:100%;background:linear-gradient(180deg,#c0392b,#9b2c1e);
-    border-top:5px solid #e8b64c;border-bottom:5px solid #e8b64c;padding:30px 10px 34px;
+  #intro .intro__band{width:100%;background:linear-gradient(180deg,var(--color-red),var(--color-red-dark));
+    border-top:5px solid var(--color-gold);border-bottom:5px solid var(--color-gold);padding:30px 10px 34px;
     text-align:center;box-shadow:0 8px 26px rgba(90,40,0,.3)}
-  #intro h2{margin:0;font-size:58px;font-weight:900;color:#ffe9b0;letter-spacing:1px;
+  #intro h2{margin:0;font-size:58px;font-weight:900;color:var(--color-cream);letter-spacing:1px;
     text-shadow:0 3px 0 rgba(90,20,0,.55)}
-  #intro .enemies{margin-top:8px;font-size:30px;font-weight:800;color:#ffe9b0;
+  #intro .intro__enemies{margin-top:8px;font-size:30px;font-weight:800;color:var(--color-cream);
     text-shadow:0 2px 0 rgba(90,20,0,.5)}
-  #intro .lives{margin-top:44px;font-size:40px;font-weight:900;color:#1c6ea8;
+  #intro .intro__lives{margin-top:44px;font-size:40px;font-weight:900;color:var(--color-blue-deep);
     text-shadow:0 2px 0 #fff}
   /* Menu principal : écran blanc type Wii Play, boutons pilule */
   #titleScreen{position:fixed;inset:0;z-index:12;display:flex;flex-direction:column;cursor:pointer;
-    background:
-      repeating-linear-gradient(0deg,rgba(150,110,55,.20) 0 2px,transparent 2px 92px),
-      repeating-linear-gradient(90deg,rgba(150,110,55,.10) 0 2px,transparent 2px 240px),
-      linear-gradient(180deg,#f4e3b2,#ecd9a8 60%,#e2c98d)}
-  #titleScreen .center{flex:1;display:flex;flex-direction:column;align-items:center;
+    background:var(--wood-bg)}
+  #titleScreen .title__center{flex:1;display:flex;flex-direction:column;align-items:center;
     justify-content:center;gap:10px;padding:20px}
-  #titleScreen .band{width:100%;background:linear-gradient(180deg,#c0392b,#9b2c1e);
-    border-top:5px solid #e8b64c;border-bottom:5px solid #e8b64c;padding:26px 10px 30px;
-    text-align:center;box-shadow:0 8px 26px rgba(90,40,0,.3)}
-  #titleScreen h1{font-size:92px;color:#ffe9b0;letter-spacing:3px;
+  #titleScreen h1{font-size:clamp(2.75rem,12vw,5.75rem);color:var(--color-cream);letter-spacing:3px;
     text-shadow:0 4px 0 rgba(90,20,0,.55)}
-  #titleScreen h1 b{color:#ffe9b0;font-weight:900}
-  #titleScreen .press{margin-top:34px;font-size:26px;font-weight:900;color:#7a5c33;
+  #titleScreen h1 b{color:var(--color-cream);font-weight:900}
+  #titleScreen .title__press{margin-top:34px;font-size:26px;font-weight:900;color:var(--color-wood-text);
     text-shadow:0 1px 0 rgba(255,250,230,.8);
     animation:blink 1.6s ease-in-out infinite}
   @keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
-  .wiiBar{height:74px;background:linear-gradient(180deg,#f7f7f7,#dcdcdc);
+  .screen__bar{height:74px;background:linear-gradient(180deg,#f7f7f7,#dcdcdc);
     border-top:2px solid #c8c8c8;display:flex;align-items:center;justify-content:space-between;
     padding:0 34px;color:#777;font-weight:700;font-size:16px}
-  .wiiBar .pillBtn{border:2px solid #b9d9ea;background:#fff;color:#555;border-radius:999px;
+  .screen__bar .screen__bar-button{border:2px solid var(--color-border);background:#fff;color:#555;border-radius:999px;
     padding:9px 34px;font-family:inherit;font-weight:800;font-size:17px;cursor:pointer}
-  .wiiBar .pillBtn:hover{border-color:#35a6dd;background:#eaf6fd}
+  .screen__bar .screen__bar-button:hover{border-color:#35a6dd;background:var(--color-blue-bg)}
   #menu{position:fixed;inset:0;z-index:10;display:none;flex-direction:column;
-    background:
-      repeating-linear-gradient(0deg,rgba(150,110,55,.20) 0 2px,transparent 2px 92px),
-      repeating-linear-gradient(90deg,rgba(150,110,55,.10) 0 2px,transparent 2px 240px),
-      linear-gradient(180deg,#f4e3b2,#ecd9a8 60%,#e2c98d)}
-  #menu .main{flex:1;display:flex;align-items:center;justify-content:center;gap:44px;
+    background:var(--wood-bg)}
+  #menu .menu__main{flex:1;display:flex;align-items:center;justify-content:center;gap:44px;
     padding:22px;overflow:auto;flex-wrap:wrap}
-  .preview{width:400px;max-width:92vw;text-align:center}
-  .preview .frame{background:#ecd9a8;border:10px solid #dcbd82;border-radius:8px;
+  .menu__preview{width:min(25rem,92vw);text-align:center}
+  .menu__preview .preview__frame{background:#ecd9a8;border:10px solid #dcbd82;border-radius:8px;
     box-shadow:0 10px 28px rgba(80,70,50,.25);padding:14px}
-  .preview .nameBand{background:linear-gradient(180deg,#c0392b,#9b2c1e);
-    border:3px solid #e8b64c;border-radius:14px;padding:8px 10px 12px;margin-top:16px;
+  .menu__preview .preview__band{background:linear-gradient(180deg,var(--color-red),var(--color-red-dark));
+    border:3px solid var(--color-gold);border-radius:14px;padding:8px 10px 12px;margin-top:16px;
     box-shadow:0 6px 18px rgba(90,40,0,.3)}
-  .preview h1{font-size:50px;color:#ffe9b0;letter-spacing:2px;margin:0;
+  .menu__preview h1{font-size:50px;color:var(--color-cream);letter-spacing:2px;margin:0;
     text-shadow:0 3px 0 rgba(90,20,0,.55)}
-  .preview h1 b{color:#ffe9b0}
-  .preview .sub{color:#ffe9b0;font-weight:800;font-size:16px}
-  #records{margin-top:14px;font-size:15.5px;color:#7a5c33;font-weight:800;line-height:1.55;
+  .menu__preview h1 b{color:var(--color-cream)}
+  .menu__preview .preview__subtitle{color:var(--color-cream);font-weight:800;font-size:16px}
+  #records{margin-top:14px;font-size:15.5px;color:var(--color-wood-text);font-weight:800;line-height:1.55;
     background:rgba(255,255,255,.78);border:2px solid #d7c48d;border-radius:14px;padding:10px 14px}
-  .options{width:420px;max-width:94vw}
-  .btn{display:flex;align-items:center;gap:16px;width:100%;margin:12px 0;padding:17px 26px;
-    border-radius:999px;border:3px solid #b9d9ea;
+  .menu__options{width:420px;max-width:94vw}
+  .button{display:flex;align-items:center;gap:16px;width:100%;margin:12px 0;padding:17px 26px;
+    border-radius:999px;border:3px solid var(--color-border);
     background:linear-gradient(180deg,#ffffff,#eef6fb);
     font-family:inherit;font-size:23px;font-weight:800;color:#555;cursor:pointer;
     box-shadow:0 3px 10px rgba(90,120,140,.16);transition:border-color .12s,background .12s,transform .08s;
     text-align:left}
-  .btn:hover{border-color:#35a6dd;background:linear-gradient(180deg,#ffffff,#dff1fc);transform:scale(1.02)}
-  .btn:active{transform:scale(.985)}
-  .btn .dot{flex:0 0 auto;width:34px;height:34px;border-radius:50%;
+  .button:hover{border-color:#35a6dd;background:linear-gradient(180deg,#ffffff,#dff1fc);transform:scale(1.02)}
+  .button:active{transform:scale(.985)}
+  .button .button__dot{flex:0 0 auto;width:34px;height:34px;border-radius:50%;
     display:flex;align-items:center;justify-content:center;color:#fff;font-size:17px;font-weight:900}
-  .btn.primary{border-color:#35a6dd;background:linear-gradient(180deg,#eaf6fd,#cdeafd);color:#14719e}
-  .btnRow{display:flex;gap:12px}.btnRow .btn{flex:1;font-size:19px;padding:14px 18px}
-  .keys{text-align:left;font-size:14.5px;line-height:1.65;color:#666;margin-top:16px;
+  .button.button--primary{border-color:#35a6dd;background:linear-gradient(180deg,var(--color-blue-bg),#cdeafd);color:var(--color-blue-dark)}
+  .panel__actions{display:flex;gap:12px}.panel__actions .button{flex:1;font-size:19px;padding:14px 18px}
+  .panel__keys{text-align:left;font-size:14.5px;line-height:1.65;color:#666;margin-top:16px;
     background:#fff;border:2px solid #d7e6ef;border-radius:18px;padding:14px 20px}
   kbd{background:#f4f4f4;border:1px solid #ccc;border-bottom-width:3px;border-radius:6px;
     padding:0 7px;font-family:inherit;font-weight:800;color:#555}
-  body.playing{cursor:none}
+  body.is-playing{cursor:none}
   /* Viseur bleu en X, comme le pointeur de l'original */
   #cross{position:fixed;z-index:7;pointer-events:none;width:36px;height:36px;margin:-18px 0 0 -18px;display:none}
-  body.playing #cross{display:block}
+  body.is-playing #cross{display:block}
   #cross::before,#cross::after{content:"";position:absolute;left:15px;top:0;width:6px;height:36px;
     background:#2b9be0;border-radius:3px;box-shadow:0 0 0 2px rgba(255,255,255,.9)}
   #cross::before{transform:rotate(45deg)} #cross::after{transform:rotate(-45deg)}
@@ -128,92 +138,92 @@
     box-shadow:0 0 0 2px rgba(255,255,255,.9)}
   #overlay{position:fixed;inset:0;z-index:11;display:none;align-items:center;justify-content:center;
     background:rgba(240,246,250,.82);backdrop-filter:blur(3px);padding:14px}
-  #overlay .card{background:#ffffff;border:3px solid #b9d9ea;border-radius:26px;padding:28px 34px;
+  #overlay .panel__card{background:#ffffff;border:3px solid var(--color-border);border-radius:26px;padding:28px 34px;
     max-width:600px;box-shadow:0 14px 40px rgba(90,60,20,.3);max-height:94vh;overflow:auto}
-  #overlay h2{margin:0 0 8px;font-size:38px;font-weight:900;color:#4d4d4d}
-  .medal{font-size:64px;line-height:1.1}
-  .stats{font-size:19px;line-height:1.7;color:#666;font-weight:700}
-  #overlay .btn{justify-content:center;text-align:center}
-  .codebox{font-size:52px;font-weight:900;letter-spacing:14px;color:#14719e;text-align:center;
-    padding:16px 10px 16px 24px;background:#eaf6fd;border:3px dashed #35a6dd;border-radius:18px;margin:16px 0}
-  .codeInput{width:100%;padding:16px;font-family:inherit;font-size:34px;font-weight:900;
-    letter-spacing:12px;text-align:center;text-transform:uppercase;color:#14719e;
-    border:3px solid #b9d9ea;border-radius:18px;outline:none;margin:14px 0}
-  .codeInput:focus{border-color:#35a6dd}
-  .missionGrid{display:grid;grid-template-columns:repeat(10,1fr);gap:7px;margin:16px 0}
-  .missionGrid button{padding:10px 0;border-radius:12px;border:2px solid #8fc3e8;cursor:pointer;
+  #overlay h2{margin:0 0 8px;font-size:38px;font-weight:900;color:var(--color-ink)}
+  .panel__medal{font-size:clamp(2.25rem,9vw,4rem);line-height:1.1}
+  .panel__stats{font-size:19px;line-height:1.7;color:#666;font-weight:700}
+  #overlay .button{justify-content:center;text-align:center}
+  .panel__code{font-size:52px;font-weight:900;letter-spacing:14px;color:var(--color-blue-dark);text-align:center;
+    padding:16px 10px 16px 24px;background:var(--color-blue-bg);border:3px dashed #35a6dd;border-radius:18px;margin:16px 0}
+  .panel__code-input{width:100%;padding:16px;font-family:inherit;font-size:34px;font-weight:900;
+    letter-spacing:12px;text-align:center;text-transform:uppercase;color:var(--color-blue-dark);
+    border:3px solid var(--color-border);border-radius:18px;outline:none;margin:14px 0}
+  .panel__code-input:focus{border-color:#35a6dd}
+  .panel__missions{display:grid;grid-template-columns:repeat(10,1fr);gap:7px;margin:16px 0}
+  .panel__missions button{padding:10px 0;border-radius:12px;border:2px solid #8fc3e8;cursor:pointer;
     background:linear-gradient(180deg,#ffffff,#e6f3fc);font-family:inherit;font-weight:900;
-    font-size:16px;color:#1c6ea8}
-  .missionGrid button.done{background:linear-gradient(180deg,#ffe9b0,#f5d67a);border-color:#e8b64c;color:#7a4d00}
-  .missionGrid button:disabled{opacity:.35;cursor:default}
+    font-size:16px;color:var(--color-blue-deep)}
+  .panel__missions button.panel__mission--done{background:linear-gradient(180deg,var(--color-cream),#f5d67a);border-color:var(--color-gold);color:#7a4d00}
+  .panel__missions button:disabled{opacity:.35;cursor:default}
   /* Commandes tactiles */
   #touchUI{display:none}
-  body.touch.playing #touchUI{display:block}
-  body.touch #help{display:none}
-  body.touch.playing{cursor:auto}
-  .stick{position:fixed;bottom:74px;width:132px;height:132px;border-radius:50%;z-index:8;
+  body.is-touch.playing #touchUI{display:block}
+  body.is-touch #help{display:none}
+  body.is-touch.playing{cursor:auto}
+  .touch__stick{position:fixed;bottom:74px;width:132px;height:132px;border-radius:50%;z-index:8;
     background:rgba(255,255,255,.30);border:3px solid rgba(255,255,255,.8);
     box-shadow:0 4px 18px rgba(90,60,20,.35);touch-action:none}
   #stickMove{left:20px}
-  .knob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;
-    border-radius:50%;background:rgba(255,255,255,.94);border:3px solid #5aa7dd;
+  .touch__knob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;
+    border-radius:50%;background:rgba(255,255,255,.94);border:3px solid var(--color-blue-soft);
     box-shadow:0 3px 10px rgba(90,60,20,.35);pointer-events:none}
-  .stickLabel{position:absolute;left:0;right:0;top:-26px;text-align:center;font-weight:900;
-    font-size:13px;color:#1c6ea8;text-shadow:0 1px 0 #fff;pointer-events:none}
+  .touch__label{position:absolute;left:0;right:0;top:-26px;text-align:center;font-weight:900;
+    font-size:13px;color:var(--color-blue-deep);text-shadow:0 1px 0 #fff;pointer-events:none}
   #btnMine{position:fixed;right:24px;bottom:96px;width:78px;height:78px;border-radius:50%;z-index:8;
-    background:rgba(255,255,255,.92);border:3px solid #5aa7dd;font-weight:900;color:#1c6ea8;
+    background:rgba(255,255,255,.92);border:3px solid var(--color-blue-soft);font-weight:900;color:var(--color-blue-deep);
     font-size:15px;box-shadow:0 4px 14px rgba(90,60,20,.35);touch-action:none}
   #btnPause{position:fixed;top:12px;right:14px;width:48px;height:48px;border-radius:50%;z-index:8;
     display:none;background:rgba(255,255,255,.92);border:2px solid #bcd9ea;font-size:19px;
-    font-weight:900;color:#1c6ea8;touch-action:none}
-  body.touch.playing #btnPause{display:block}
+    font-weight:900;color:var(--color-blue-deep);touch-action:none}
+  body.is-touch.playing #btnPause{display:block}
   #rotateHint{position:fixed;inset:auto 12px 220px 12px;z-index:8;display:none;text-align:center;
-    background:rgba(255,255,255,.95);border:2px solid #5aa7dd;border-radius:16px;padding:10px;
-    font-weight:900;color:#1c6ea8}
-  @media (orientation:portrait){body.touch.playing #rotateHint{display:block}}
+    background:rgba(255,255,255,.95);border:2px solid var(--color-blue-soft);border-radius:16px;padding:10px;
+    font-weight:900;color:var(--color-blue-deep)}
+  @media (orientation:portrait){body.is-touch.playing #rotateHint{display:block}}
   @media (max-width:640px){
-    #titleScreen h1{font-size:56px}.preview h1{font-size:40px}
-    .btn{font-size:18px;padding:13px}.btn.primary{font-size:20px}
-    .keys{font-size:13px}
+    #titleScreen h1{font-size:56px}.menu__preview h1{font-size:40px}
+    .button{font-size:18px;padding:13px}.button.button--primary{font-size:20px}
+    .panel__keys{font-size:13px}
     #bannerText{font-size:42px}
-    #intro h2{font-size:40px}#intro .enemies{font-size:22px}#intro .lives{font-size:30px}
+    #intro h2{font-size:40px}#intro .intro__enemies{font-size:22px}#intro .intro__lives{font-size:30px}
     #hudMission{font-size:15px;padding:6px 16px}
     #hudLeft,#hudRight{font-size:18px;min-width:70px}
-    .missionGrid{grid-template-columns:repeat(5,1fr)}
+    .panel__missions{grid-template-columns:repeat(5,1fr)}
   }
   #help{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:5;pointer-events:none;
     background:rgba(255,255,255,.85);border:2px solid #e2cf96;border-radius:999px;padding:5px 18px;
-    font-size:13.5px;font-weight:700;color:#7a5c33;white-space:nowrap}
+    font-size:13.5px;font-weight:700;color:var(--color-wood-text);white-space:nowrap}
   body:not(.playing) #help{display:none}
 </style>
 <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
 </head>
 <body>
-<div id="game"></div>
+<main id="game" aria-label="Arène de jeu"></main>
 <div id="cross"><i></i></div>
-<div class="hud">
+<footer class="hud">
   <div id="hudLeft"><small>P1</small>0</div>
   <div id="hudMission">Mission 1</div>
   <div id="hudRight"><small>P2</small>0</div>
-</div>
-<div id="banner"><div id="bannerText"></div><div id="bannerSub"></div></div>
-<div id="intro"><div class="band"><h2 id="introTitle">Mission 1</h2>
-  <div class="enemies" id="introEnemies"></div></div>
-  <div class="lives" id="introLives"></div></div>
+</footer>
+<section id="banner" aria-live="polite"><div id="bannerText"></div><div id="bannerSub"></div></section>
+<section id="intro" aria-live="polite"><div class="intro__band"><h2 id="introTitle">Mission 1</h2>
+  <div class="intro__enemies" id="introEnemies"></div></div>
+  <div class="intro__lives" id="introLives"></div></section>
 <div id="help">ZQSD déplacer · Souris viser · Clic tirer · Clic droit / Espace mine · Échap pause</div>
-<div id="titleScreen">
-  <div class="center">
+<section id="titleScreen">
+  <header class="title__center">
     <div><svg width="86" height="54" viewBox="0 0 86 54"><rect x="6" y="34" width="74" height="15" rx="7" fill="#33373c"/><rect x="13" y="22" width="60" height="17" rx="6" fill="#1f7ae0"/><circle cx="43" cy="21" r="14" fill="#1f7ae0"/><rect x="52" y="16" width="32" height="7" rx="3" fill="#33373c"/></svg></div>
     <h1>CHARS <b>!</b></h1>
-    <div class="press">Appuie pour commencer</div>
-  </div>
-  <div class="wiiBar"><span>1 à 2 joueurs</span><span>100 missions</span></div>
-</div>
-<div id="menu">
-  <div class="main">
-    <div class="preview">
-      <div class="frame">
+    <div class="title__press">Appuie pour commencer</div>
+  </header>
+  <footer class="screen__bar"><span>1 à 2 joueurs</span><span>100 missions</span></footer>
+</section>
+<section id="menu">
+  <main class="menu__main">
+    <article class="menu__preview">
+      <div class="preview__frame">
         <svg viewBox="0 0 360 200" width="100%">
           <rect x="4" y="4" width="352" height="192" fill="#f0dfae"/>
           <g fill="#e8cf96" stroke="#b98d4f" stroke-width="1.5">
@@ -238,42 +248,42 @@
             <circle cx="172" cy="96" r="4"/><circle cx="194" cy="96" r="4"/><circle cx="216" cy="96" r="4"/></g>
         </svg>
       </div>
-      <div class="nameBand"><h1>CHARS <b>!</b></h1>
-      <div class="sub">Détruis tous les chars ennemis de chaque mission.</div></div>
+      <div class="preview__band"><h1>CHARS <b>!</b></h1>
+      <div class="preview__subtitle">Détruis tous les chars ennemis de chaque mission.</div></div>
       <div id="records"></div>
-    </div>
-    <div class="options">
-      <button class="btn primary" id="btnContinue" style="display:none"></button>
-      <button class="btn" id="btn1p"><span class="dot" style="background:#1f7ae0">1</span>1 joueur</button>
-      <button class="btn" id="btn2p"><span class="dot" style="background:#d92b2b">2</span>2 joueurs</button>
-      <div class="btnRow">
-        <button class="btn" id="btnMissions">Missions</button>
-        <button class="btn" id="btnHow">Comment jouer</button>
+    </article>
+    <nav class="menu__options" aria-label="Modes de jeu">
+      <button class="button button--primary" id="btnContinue" style="display:none"></button>
+      <button class="button" id="btn1p"><span class="button__dot" style="background:#1f7ae0">1</span>1 joueur</button>
+      <button class="button" id="btn2p"><span class="button__dot" style="background:#d92b2b">2</span>2 joueurs</button>
+      <div class="panel__actions">
+        <button class="button" id="btnMissions">Missions</button>
+        <button class="button" id="btnHow">Comment jouer</button>
       </div>
-      <div class="keys">
+      <div class="panel__keys">
         <b>Joueur 1</b> — <kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> déplacer · souris viser ·
         clic tirer · clic droit ou <kbd>Espace</kbd> mine<br>
         <b>Joueur 2</b> — <kbd>I</kbd><kbd>J</kbd><kbd>K</kbd><kbd>L</kbd> déplacer ·
         flèches viser · <kbd>Entrée</kbd> tirer · <kbd>Maj droite</kbd> mine<br>
-        <b>Manette</b> — stick gauche déplacer · stick droit viser · RT tirer · LT mine<br>
+        <b>Manette</b> — touch__stick gauche déplacer · touch__stick droit viser · RT tirer · LT mine<br>
         <b>Téléphone</b> — joystick gauche déplacer · touche l'écran à l'endroit où tirer ·
         bouton MINE
       </div>
-    </div>
-  </div>
-  <div class="wiiBar">
+    </nav>
+  </main>
+  <footer class="screen__bar">
     <span id="saveNote">Progression sauvegardée automatiquement</span>
-    <button class="pillBtn" id="btnSettings">Paramètres</button>
-  </div>
-</div>
+    <button class="screen__bar-button" id="btnSettings">Paramètres</button>
+  </footer>
+</section>
 
-<div id="touchUI">
-  <div class="stick" id="stickMove"><div class="stickLabel">DÉPLACER</div><div class="knob"></div></div>
+<nav id="touchUI" aria-label="Commandes tactiles">
+  <div class="touch__stick" id="stickMove"><div class="touch__label">DÉPLACER</div><div class="touch__knob"></div></div>
   <button id="btnMine">💣<br>MINE</button>
   <div id="rotateHint">Tourne ton téléphone en mode paysage pour mieux jouer !</div>
-</div>
+</nav>
 <button id="btnPause">⏸</button>
-<div id="overlay"><div class="card" id="overlayCard"></div></div>
+<section id="overlay"><article class="panel__card" id="overlayCard"></article></section>
 <script type="module">
 
 import * as THREE from 'three';
@@ -710,37 +720,37 @@ const G = {
   tanks:[], bullets:[], mines:[], blocks:[], particles:[], tracks:[],
   destroyed:new Set(), bannerT:0, endT:0, paused:false, time:0, freezeT:0,
 };
-const keys={}, mouse={x:0,y:0,down:false,rdown:false};
+const panel__keys={}, mouse={x:0,y:0,down:false,rdown:false};
 const touch={mx:0,mz:0,aimPoint:null,fire:false,mine:false};
-addEventListener('keydown',e=>{ keys[e.code]=true;
+addEventListener('keydown',e=>{ panel__keys[e.code]=true;
   if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)) e.preventDefault();
   if(e.code==='Escape'||e.code==='KeyP') togglePause();
   if(e.code==='KeyM') muted=!muted;
 });
-addEventListener('keyup',e=>keys[e.code]=false);
+addEventListener('keyup',e=>panel__keys[e.code]=false);
 addEventListener('mousemove',e=>{mouse.x=e.clientX;mouse.y=e.clientY;
   const c=document.getElementById('cross');c.style.left=e.clientX+'px';c.style.top=e.clientY+'px';});
 addEventListener('mousedown',e=>{ if(e.button===0)mouse.down=true; if(e.button===2)mouse.rdown=true; });
 addEventListener('mouseup',e=>{ if(e.button===0)mouse.down=false; if(e.button===2)mouse.rdown=false; });
 addEventListener('contextmenu',e=>e.preventDefault());
 /* Joysticks tactiles : gauche = déplacement, droit = visée + tir */
-if('ontouchstart' in window||navigator.maxTouchPoints>0)document.body.classList.add('touch');
+if('ontouchstart' in window||navigator.maxTouchPoints>0)document.body.classList.add('is-touch');
 function bindStick(id,onMove,onEnd){
-  const el=document.getElementById(id),knob=el.querySelector('.knob');
+  const el=document.getElementById(id),touch__knob=el.querySelector('.touch__knob');
   let pid=null;
   const update=e=>{
     const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
     let dx=(e.clientX-cx)/(r.width/2),dy=(e.clientY-cy)/(r.height/2);
     const len=Math.hypot(dx,dy);
     if(len>1){dx/=len;dy/=len;}
-    knob.style.transform=`translate(${dx*38}px,${dy*38}px)`;
+    touch__knob.style.transform=`translate(${dx*38}px,${dy*38}px)`;
     onMove(dx,dy,Math.min(1,len));
   };
   el.addEventListener('pointerdown',e=>{pid=e.pointerId;el.setPointerCapture(pid);
-    document.body.classList.add('touch');update(e);e.preventDefault();});
+    document.body.classList.add('is-touch');update(e);e.preventDefault();});
   el.addEventListener('pointermove',e=>{if(e.pointerId===pid)update(e);});
   const end=e=>{if(e.pointerId!==pid)return;pid=null;
-    knob.style.transform='';onEnd();};
+    touch__knob.style.transform='';onEnd();};
   el.addEventListener('pointerup',end);
   el.addEventListener('pointercancel',end);
 }
@@ -772,7 +782,7 @@ btnMine.addEventListener('pointerdown',e=>{touch.mine=true;e.preventDefault();})
 btnMine.addEventListener('pointerup',()=>touch.mine=false);
 btnMine.addEventListener('pointercancel',()=>touch.mine=false);
 document.getElementById('btnPause').addEventListener('click',()=>togglePause());
-addEventListener('touchmove',e=>{if(document.body.classList.contains('playing'))e.preventDefault();},{passive:false});
+addEventListener('touchmove',e=>{if(document.body.classList.contains('is-playing'))e.preventDefault();},{passive:false});
 
 function banner(txt, dur=1.6, sub='', kind=''){
   document.getElementById('banner').className=kind;
@@ -784,10 +794,10 @@ function banner(txt, dur=1.6, sub='', kind=''){
   G.bannerT=dur;
 }
 function hud(){
-  const enemies=G.tanks.filter(t=>t.alive&&!t.isPlayer).length;
+  const intro__enemies=G.tanks.filter(t=>t.alive&&!t.isPlayer).length;
   document.getElementById('hudLeft').innerHTML=`<small>P1</small>${G.score[0]}`;
   document.getElementById('hudMission').innerHTML=
-    `Mission ${G.mission}&nbsp;&nbsp;<svg width="30" height="17" viewBox="0 0 86 54" style="vertical-align:-2px"><rect x="6" y="34" width="74" height="15" rx="7" fill="#f3e2c2"/><rect x="13" y="22" width="60" height="17" rx="6" fill="#f3e2c2"/><circle cx="43" cy="21" r="14" fill="#f3e2c2"/><rect x="52" y="16" width="32" height="7" rx="3" fill="#f3e2c2"/></svg> × ${enemies}`;
+    `Mission ${G.mission}&nbsp;&nbsp;<svg width="30" height="17" viewBox="0 0 86 54" style="vertical-align:-2px"><rect x="6" y="34" width="74" height="15" rx="7" fill="#f3e2c2"/><rect x="13" y="22" width="60" height="17" rx="6" fill="#f3e2c2"/><circle cx="43" cy="21" r="14" fill="#f3e2c2"/><rect x="52" y="16" width="32" height="7" rx="3" fill="#f3e2c2"/></svg> × ${intro__enemies}`;
   const r=document.getElementById('hudRight');
   r.style.display=G.players===2?'block':'none';
   r.innerHTML=`<small>P2</small>${G.score[1]}`;
@@ -808,9 +818,9 @@ function hideIntro(){document.getElementById('intro').style.display='none';}
 /* ============ Écrans (pause, résultats, aide, paramètres) ============ */
 const overlay=document.getElementById('overlay'), overlayCard=document.getElementById('overlayCard');
 function showOverlay(html){overlayCard.innerHTML=html;overlay.style.display='flex';
-  document.body.classList.remove('playing');}
+  document.body.classList.remove('is-playing');}
 function hideOverlay(){overlay.style.display='none';
-  if(G.mode==='play')document.body.classList.add('playing');}
+  if(G.mode==='play')document.body.classList.add('is-playing');}
 function refreshMenu(){
   const r=document.getElementById('records');
   r.textContent=save.completedMission>0||save.highestMission>1
@@ -818,7 +828,7 @@ function refreshMenu(){
     :'Aucune progression pour le moment — à toi de jouer !';
   const c=document.getElementById('btnContinue');
   if(save.continueMission>1||save.continueScore>0){c.style.display='block';
-    c.innerHTML=`<span class="dot" style="background:#35a6dd">▶</span>Continuer — Mission ${save.continueMission} · score ${save.continueScore} · vies ${save.continueLives}`;}
+    c.innerHTML=`<span class="button__dot" style="background:#35a6dd">▶</span>Continuer — Mission ${save.continueMission} · score ${save.continueScore} · vies ${save.continueLives}`;}
   else c.style.display='none';
 }
 function showMissions(){
@@ -826,13 +836,13 @@ function showMissions(){
   let cells='';
   for(let m=1;m<=100;m++){
     const done=m<=save.completedMission, open=m<=max;
-    cells+=`<button data-mission="${m}" class="${done?'done':''}" ${open?'':'disabled'}>${done?'✓ ':''}${m}</button>`;
+    cells+=`<button data-mission="${m}" class="${done?'panel__mission--done':''}" ${open?'':'disabled'}>${done?'✓ ':''}${m}</button>`;
   }
   showOverlay(`<h2>Missions</h2>
-    <div class="stats">Choisis une mission débloquée.<br>
+    <div class="panel__stats">Choisis une mission débloquée.<br>
     Progression : <b>${save.completedMission} / 100</b> missions accomplies.</div>
-    <div class="missionGrid">${cells}</div>
-    <button class="btn" id="ovBack">Retour</button>`);
+    <div class="panel__missions">${cells}</div>
+    <button class="button" id="ovBack">Retour</button>`);
   overlayCard.querySelectorAll('[data-mission]').forEach(b=>{
     b.onclick=()=>{hideOverlay();startAtMission(parseInt(b.dataset.mission,10));};
   });
@@ -842,12 +852,12 @@ function showMissions(){
 function startAtMission(mission){
   G.players=1;G.mission=mission;G.score=[0,0];G.lives=3;
   document.getElementById('menu').style.display='none';
-  document.body.classList.add('playing');
+  document.body.classList.add('is-playing');
   startMission();
 }
 function showHow(){
   showOverlay(`<h2>Comment jouer</h2>
-  <div class="keys">
+  <div class="panel__keys">
     Détruisez tous les chars ennemis de chaque mission. <b>Un seul coup suffit</b>,
     pour eux comme pour vous — attention à vos propres obus après rebond et à vos mines !<br><br>
     • 5 obus à la fois, ils rebondissent <b>une fois</b> sur les murs.<br>
@@ -857,16 +867,16 @@ function showHow(){
     • Médailles : bronze mission 5, argent 10, or 20 (débloque les missions 21 à 100), platine 30.<br>
     • 2 joueurs : coopérez pour avancer, mais chacun marque ses propres points !
   </div>
-  <button class="btn" id="ovBack">Retour</button>`);
+  <button class="button" id="ovBack">Retour</button>`);
   document.getElementById('ovBack').onclick=()=>{hideOverlay();
     if(G.mode!=='play')document.getElementById('menu').style.display='flex';};
 }
 function showSettings(){
   showOverlay(`<h2>Paramètres</h2>
-    <button class="btn" id="setSound">Son : ${save.sound?'activé 🔊':'coupé 🔇'}</button>
-    <button class="btn" id="setShadow">Ombres : ${save.shadows?'activées':'désactivées (plus fluide)'}</button>
-    <button class="btn" id="setReset">Effacer records et progression</button>
-    <button class="btn" id="ovBack">Retour</button>`);
+    <button class="button" id="setSound">Son : ${save.sound?'activé 🔊':'coupé 🔇'}</button>
+    <button class="button" id="setShadow">Ombres : ${save.shadows?'activées':'désactivées (plus fluide)'}</button>
+    <button class="button" id="setReset">Effacer records et progression</button>
+    <button class="button" id="ovBack">Retour</button>`);
   document.getElementById('setSound').onclick=()=>{save.sound=!save.sound;muted=!save.sound;persist();showSettings();};
   document.getElementById('setShadow').onclick=()=>{save.shadows=!save.shadows;persist();
     renderer.shadowMap.enabled=save.shadows;
@@ -879,11 +889,11 @@ function showSettings(){
 }
 function showPause(){
   showOverlay(`<h2>Pause</h2>
-    <div class="stats">Mission ${G.mission} · ${G.players===1?`score ${G.score[0]} · vies ${Math.max(0,G.lives)}`:`J1 ${G.score[0]} — J2 ${G.score[1]}`}</div>
-    <button class="btn" id="pResume">▶ Reprendre</button>
-    <button class="btn" id="pRestart">↻ Recommencer la mission</button>
-    <button class="btn" id="pSettings">⚙ Paramètres</button>
-    <button class="btn" id="pQuit">✕ Quitter vers le menu</button>`);
+    <div class="panel__stats">Mission ${G.mission} · ${G.players===1?`score ${G.score[0]} · vies ${Math.max(0,G.lives)}`:`J1 ${G.score[0]} — J2 ${G.score[1]}`}</div>
+    <button class="button" id="pResume">▶ Reprendre</button>
+    <button class="button" id="pRestart">↻ Recommencer la mission</button>
+    <button class="button" id="pSettings">⚙ Paramètres</button>
+    <button class="button" id="pQuit">✕ Quitter vers le menu</button>`);
   document.getElementById('pResume').onclick=()=>{G.paused=false;hideOverlay();};
   document.getElementById('pRestart').onclick=()=>{G.paused=false;hideOverlay();startMission(true);};
   document.getElementById('pSettings').onclick=showSettings;
@@ -891,17 +901,17 @@ function showPause(){
 }
 function toMenu(){
   saveProgress();
-  G.mode='menu';document.body.classList.remove('playing');
+  G.mode='menu';document.body.classList.remove('is-playing');
   document.getElementById('menu').style.display='flex';refreshMenu();hud();
 }
 function showResults(title,lines,medal=0){
   if(NET.role==='host')netSend({type:'results',title,lines,medal});
   showOverlay(`<h2>${title}</h2>
-    ${medal?`<div class="medal">${MEDALS[medal].split(' ')[0]}</div>
-      <div class="stats">Médaille ${MEDALS[medal].split(' ').slice(1).join(' ')} !</div>`:''}
-    <div class="stats">${lines}</div>
-    <button class="btn" id="rAgain">▶ Rejouer</button>
-    <button class="btn" id="rMenu">Menu principal</button>`);
+    ${medal?`<div class="panel__medal">${MEDALS[medal].split(' ')[0]}</div>
+      <div class="panel__stats">Médaille ${MEDALS[medal].split(' ').slice(1).join(' ')} !</div>`:''}
+    <div class="panel__stats">${lines}</div>
+    <button class="button" id="rAgain">▶ Rejouer</button>
+    <button class="button" id="rMenu">Menu principal</button>`);
   document.getElementById('rAgain').onclick=()=>{hideOverlay();startGame(G.players);};
   document.getElementById('rMenu').onclick=()=>{hideOverlay();toMenu();};
 }
@@ -961,13 +971,13 @@ function startGame(players,confirmed=false){
   if(players===1&&!confirmed&&(save.continueMission>1||save.continueScore>0)){
     document.getElementById('menu').style.display='none';
     showOverlay(`<h2>Nouvelle partie ?</h2>
-      <div class="stats">Tu as une partie en cours :<br>
+      <div class="panel__stats">Tu as une partie en cours :<br>
       <b>Mission ${save.continueMission} · score ${save.continueScore} · vies ${save.continueLives}</b><br><br>
       Recommencer à la mission 1 remplacera ce « Continuer »,<br>
       mais tes missions débloquées (${save.completedMission} accomplie${save.completedMission>1?'s':''}) resteront accessibles dans Missions.</div>
-      <button class="btn primary" id="ngContinue">▶ Continuer ma partie</button>
-      <button class="btn" id="ngNew">Recommencer à zéro</button>
-      <button class="btn" id="ngBack">Retour</button>`);
+      <button class="button button--primary" id="ngContinue">▶ Continuer ma partie</button>
+      <button class="button" id="ngNew">Recommencer à zéro</button>
+      <button class="button" id="ngBack">Retour</button>`);
     document.getElementById('ngContinue').onclick=()=>{hideOverlay();
       document.getElementById('btnContinue').click();};
     document.getElementById('ngNew').onclick=()=>{hideOverlay();startGame(1,true);};
@@ -977,7 +987,7 @@ function startGame(players,confirmed=false){
   }
   G.players=players; G.mission=1; G.lives=3; G.score=[0,0];
   document.getElementById('menu').style.display='none';
-  document.body.classList.add('playing');
+  document.body.classList.add('is-playing');
   startMission();
 }
 document.getElementById('btn1p').onclick=()=>startGame(1);
@@ -990,7 +1000,7 @@ document.getElementById('btnContinue').onclick=()=>{
   G.players=1;G.mission=save.continueMission;G.score=[save.continueScore,0];
   G.lives=Math.max(1,save.continueLives);
   document.getElementById('menu').style.display='none';
-  document.body.classList.add('playing');startMission();
+  document.body.classList.add('is-playing');startMission();
 };
 refreshMenu();
 document.getElementById('titleScreen').addEventListener('click',()=>{
@@ -1184,9 +1194,9 @@ function killTank(t,by){
 }
 function checkEnd(){
   if(G.mode!=='play'||G.endT>0) return;
-  const enemies=G.tanks.filter(t=>t.alive&&!t.isPlayer).length;
+  const intro__enemies=G.tanks.filter(t=>t.alive&&!t.isPlayer).length;
   const playersAlive=G.tanks.filter(t=>t.alive&&t.isPlayer).length;
-  if(enemies===0){
+  if(intro__enemies===0){
     G.endT=1.4; G.pending=()=>{
       const done=G.mission; sfx.win();
       if(G.players===1){
@@ -1199,7 +1209,7 @@ function checkEnd(){
         if(done===20&&!save.unlocked100){
           save.unlocked100=true;
           save.continueMission=21;save.continueScore=G.score[0];save.continueLives=G.lives;persist();
-          G.mode='menu';document.body.classList.remove('playing');
+          G.mode='menu';document.body.classList.remove('is-playing');
           showResults('Mission 20 accomplie !',
             `Score : <b>${G.score[0]}</b><br>Les missions <b>21 à 100</b> sont débloquées !<br>`+
             `Utilisez « Continuer » pour vous y attaquer.`,3);
@@ -1207,7 +1217,7 @@ function checkEnd(){
         }
         if(done>=100){
           save.completedMission=100;save.continueMission=100;save.continueScore=G.score[0];save.continueLives=G.lives;persist();
-          G.mode='menu';document.body.classList.remove('playing');
+          G.mode='menu';document.body.classList.remove('is-playing');
           showResults('Jeu terminé !',
             `Les 100 missions sont accomplies !<br>Score final : <b>${G.score[0]}</b>`,4);
           refreshMenu();return;
@@ -1215,7 +1225,7 @@ function checkEnd(){
         save.continueMission=done+1;save.continueScore=G.score[0];save.continueLives=G.lives;persist();
       }
       if(G.players===2&&done>=20){
-        G.mode='menu';document.body.classList.remove('playing');
+        G.mode='menu';document.body.classList.remove('is-playing');
         showResults('Mission 20 accomplie !',
           `J1 : <b>${G.score[0]}</b> · J2 : <b>${G.score[1]}</b><br>`+
           (G.score[0]===G.score[1]?'Égalité parfaite !':
@@ -1227,9 +1237,9 @@ function checkEnd(){
       startMission();
     };
     banner('Mission accomplie !',1.6,
-      `<div class="destroyedTitle">Chars détruits</div>`+
-      `<div class="destroyedScore"><small>P1</small>${G.score[0]}`+
-      (G.players===2?` <small>P2</small>${G.score[1]}`:'')+`</div>`,'cleared');
+      `<div class="destroyed__title">Chars détruits</div>`+
+      `<div class="destroyed__score"><small>P1</small>${G.score[0]}`+
+      (G.players===2?` <small>P2</small>${G.score[1]}`:'')+`</div>`,'banner--cleared');
   } else if(playersAlive===0){
     G.endT=1.6;
     if(G.players===1){
@@ -1259,7 +1269,7 @@ function gameOver(){
        avec 3 vies fraîches. */
     save.continueMission=reached;save.continueScore=score;save.continueLives=3;persist();
   }
-  G.mode='menu';document.body.classList.remove('playing');
+  G.mode='menu';document.body.classList.remove('is-playing');
   const winner=G.players===2?(G.score[0]===G.score[1]?'Égalité !':
     `Joueur ${G.score[0]>G.score[1]?1:2} remporte la partie !`):'';
   showResults('Partie terminée',
@@ -1285,10 +1295,10 @@ function pad(idx){
 function playerInput(t,dt){
   let mx=0,mz=0,aim=null,shoot=false,mine=false;
   if(t.playerIdx===0){
-    if(keys.KeyA||keys.KeyQ)mx-=1; if(keys.KeyD)mx+=1;
-    if(keys.KeyW||keys.KeyZ)mz-=1; if(keys.KeyS)mz+=1;
+    if(panel__keys.KeyA||panel__keys.KeyQ)mx-=1; if(panel__keys.KeyD)mx+=1;
+    if(panel__keys.KeyW||panel__keys.KeyZ)mz-=1; if(panel__keys.KeyS)mz+=1;
     const p=mouseWorld(); if(p)aim=Math.atan2(p.z-t.z,p.x-t.x);
-    shoot=mouse.down; mine=mouse.rdown||keys.Space;
+    shoot=mouse.down; mine=mouse.rdown||panel__keys.Space;
     if(touch.mx||touch.mz){mx=touch.mx;mz=touch.mz;}
     if(touch.aimPoint)aim=Math.atan2(touch.aimPoint.z-t.z,touch.aimPoint.x-t.x);
     if(touch.fire)shoot=true;
@@ -1298,13 +1308,13 @@ function playerInput(t,dt){
     if(NET.remote.aim!==null)aim=NET.remote.aim;
     shoot=NET.remote.shoot; mine=NET.remote.mine;
   }else{
-    if(keys.KeyJ)mx-=1; if(keys.KeyL)mx+=1;
-    if(keys.KeyI)mz-=1; if(keys.KeyK)mz+=1;
+    if(panel__keys.KeyJ)mx-=1; if(panel__keys.KeyL)mx+=1;
+    if(panel__keys.KeyI)mz-=1; if(panel__keys.KeyK)mz+=1;
     let ax=0,az=0;
-    if(keys.ArrowLeft)ax-=1; if(keys.ArrowRight)ax+=1;
-    if(keys.ArrowUp)az-=1; if(keys.ArrowDown)az+=1;
+    if(panel__keys.ArrowLeft)ax-=1; if(panel__keys.ArrowRight)ax+=1;
+    if(panel__keys.ArrowUp)az-=1; if(panel__keys.ArrowDown)az+=1;
     if(ax||az)aim=Math.atan2(az,ax);
-    shoot=!!keys.Enter; mine=!!keys.ShiftRight;
+    shoot=!!panel__keys.Enter; mine=!!panel__keys.ShiftRight;
   }
   const gp=pad(t.playerIdx);
   if(gp){
@@ -1660,18 +1670,18 @@ function netDisconnected(){
   netReset();
   hideIntro();
   showOverlay(`<h2>Connexion perdue</h2>
-    <div class="stats">${wasGuest?'L\'hôte':'Le deuxième joueur'} s\'est déconnecté.</div>
-    <button class="btn" id="netBack">Retour au menu</button>`);
+    <div class="panel__stats">${wasGuest?'L\'hôte':'Le deuxième joueur'} s\'est déconnecté.</div>
+    <button class="button" id="netBack">Retour au menu</button>`);
   document.getElementById('netBack').onclick=()=>{hideOverlay();toMenu();};
 }
 function showOnlineMenu(){
   document.getElementById('menu').style.display='none';
   showOverlay(`<h2>2 joueurs</h2>
-    <div class="stats">Joue avec un ami sur deux appareils,<br>avec un code de partie.</div>
-    <button class="btn primary" id="netCreate">Créer une partie</button>
-    <button class="btn" id="netJoin">Rejoindre avec un code</button>
-    <button class="btn" id="netLocal">2 joueurs sur le même écran</button>
-    <button class="btn" id="netBack">Retour</button>`);
+    <div class="panel__stats">Joue avec un ami sur deux appareils,<br>avec un code de partie.</div>
+    <button class="button button--primary" id="netCreate">Créer une partie</button>
+    <button class="button" id="netJoin">Rejoindre avec un code</button>
+    <button class="button" id="netLocal">2 joueurs sur le même écran</button>
+    <button class="button" id="netBack">Retour</button>`);
   document.getElementById('netCreate').onclick=hostOnline;
   document.getElementById('netJoin').onclick=joinOnlineForm;
   document.getElementById('netLocal').onclick=()=>{hideOverlay();startGame(2);};
@@ -1680,9 +1690,9 @@ function showOnlineMenu(){
 }
 function peerUnavailable(){
   showOverlay(`<h2>Connexion impossible</h2>
-    <div class="stats">Le service de connexion n'a pas pu se charger.<br>
+    <div class="panel__stats">Le service de connexion n'a pas pu se charger.<br>
     Vérifie ta connexion internet puis réessaie.</div>
-    <button class="btn" id="netBack">Retour</button>`);
+    <button class="button" id="netBack">Retour</button>`);
   document.getElementById('netBack').onclick=showOnlineMenu;
 }
 function hostOnline(){
@@ -1690,10 +1700,10 @@ function hostOnline(){
   netReset();
   NET.role='host'; NET.code=makeRoomCode();
   showOverlay(`<h2>Ta partie</h2>
-    <div class="stats">Donne ce code au deuxième joueur :</div>
-    <div class="codebox">${NET.code}</div>
-    <div class="stats" id="netStatus">En attente du deuxième joueur…</div>
-    <button class="btn" id="netCancel">Annuler</button>`);
+    <div class="panel__stats">Donne ce code au deuxième joueur :</div>
+    <div class="panel__code">${NET.code}</div>
+    <div class="panel__stats" id="netStatus">En attente du deuxième joueur…</div>
+    <button class="button" id="netCancel">Annuler</button>`);
   document.getElementById('netCancel').onclick=()=>{netReset();showOnlineMenu();};
   NET.peer=new Peer('chars-'+NET.code);
   NET.peer.on('error',err=>{
@@ -1707,7 +1717,7 @@ function hostOnline(){
     conn.on('open',()=>{
       hideOverlay();
       G.players=2;G.mission=1;G.lives=3;G.score=[0,0];
-      document.body.classList.add('playing');
+      document.body.classList.add('is-playing');
       startMission();
       banner('Joueur 2 connecté !',1.4);
     });
@@ -1722,12 +1732,12 @@ function hostOnline(){
 }
 function joinOnlineForm(){
   showOverlay(`<h2>Rejoindre</h2>
-    <div class="stats">Entre le code de la partie :</div>
-    <input class="codeInput" id="netCode" maxlength="4" placeholder="ABCD"
+    <div class="panel__stats">Entre le code de la partie :</div>
+    <input class="panel__code-input" id="netCode" maxlength="4" placeholder="ABCD"
       autocomplete="off" autocapitalize="characters">
-    <div class="stats" id="netStatus"></div>
-    <button class="btn primary" id="netGo">Rejoindre la partie</button>
-    <button class="btn" id="netBack">Retour</button>`);
+    <div class="panel__stats" id="netStatus"></div>
+    <button class="button button--primary" id="netGo">Rejoindre la partie</button>
+    <button class="button" id="netBack">Retour</button>`);
   document.getElementById('netBack').onclick=showOnlineMenu;
   const input=document.getElementById('netCode');
   if(input.focus)input.focus();
@@ -1745,12 +1755,12 @@ function joinOnline(code){
   netReset();
   NET.role='guest'; NET.code=code;
   showOverlay(`<h2>Connexion…</h2>
-    <div class="stats">Recherche de la partie <b>${code}</b>…</div>
-    <button class="btn" id="netCancel">Annuler</button>`);
+    <div class="panel__stats">Recherche de la partie <b>${code}</b>…</div>
+    <button class="button" id="netCancel">Annuler</button>`);
   document.getElementById('netCancel').onclick=()=>{netReset();showOnlineMenu();};
   NET.peer=new Peer();
   NET.peer.on('error',()=>{
-    const st=document.querySelector('#overlay .stats');
+    const st=document.querySelector('#overlay .panel__stats');
     if(st)st.innerHTML='Partie introuvable. Vérifie le code.';
   });
   NET.peer.on('open',()=>{
@@ -1759,7 +1769,7 @@ function joinOnline(code){
     conn.on('open',()=>{
       hideOverlay();
       G.players=2;G.mission=0;G.score=[0,0];
-      document.body.classList.add('playing');
+      document.body.classList.add('is-playing');
       banner('Connecté !',1.2,'En attente de la mission…');
     });
     conn.on('data',data=>{
@@ -1769,11 +1779,11 @@ function joinOnline(code){
       else if(data.type==='boom')explode(data.x,data.z,data.radius,true);
       else if(data.type==='results'){
         showOverlay(`<h2>${data.title}</h2>
-          ${data.medal?`<div class="medal">${MEDALS[data.medal].split(' ')[0]}</div>
-            <div class="stats">Médaille ${MEDALS[data.medal].split(' ').slice(1).join(' ')} !</div>`:''}
-          <div class="stats">${data.lines}</div>
-          <button class="btn primary" id="netAgain">Rejouer</button>
-          <button class="btn" id="netQuit">Quitter</button>`);
+          ${data.medal?`<div class="panel__medal">${MEDALS[data.medal].split(' ')[0]}</div>
+            <div class="panel__stats">Médaille ${MEDALS[data.medal].split(' ').slice(1).join(' ')} !</div>`:''}
+          <div class="panel__stats">${data.lines}</div>
+          <button class="button button--primary" id="netAgain">Rejouer</button>
+          <button class="button" id="netQuit">Quitter</button>`);
         document.getElementById('netAgain').onclick=()=>{
           hideOverlay();netSend({type:'restart'});};
         document.getElementById('netQuit').onclick=()=>{netReset();hideOverlay();toMenu();};
@@ -1840,12 +1850,12 @@ function netApplyState(st){
 /* Commandes locales de l'invité (mêmes contrôles que le joueur 1) */
 function localInput(){
   let mx=0,mz=0,aim=null,shoot=false,mine=false;
-  if(keys.KeyA||keys.KeyQ)mx-=1; if(keys.KeyD)mx+=1;
-  if(keys.KeyW||keys.KeyZ)mz-=1; if(keys.KeyS)mz+=1;
+  if(panel__keys.KeyA||panel__keys.KeyQ)mx-=1; if(panel__keys.KeyD)mx+=1;
+  if(panel__keys.KeyW||panel__keys.KeyZ)mz-=1; if(panel__keys.KeyS)mz+=1;
   const me=G.tanks.find(t=>t.isPlayer&&t.playerIdx===1);
   const p=mouseWorld();
   if(p&&me)aim=Math.atan2(p.z-me.z,p.x-me.x);
-  shoot=mouse.down; mine=mouse.rdown||!!keys.Space;
+  shoot=mouse.down; mine=mouse.rdown||!!panel__keys.Space;
   if(touch.mx||touch.mz){mx=touch.mx;mz=touch.mz;}
   if(touch.aimPoint&&me)aim=Math.atan2(touch.aimPoint.z-me.z,touch.aimPoint.x-me.x);
   if(touch.fire)shoot=true;
