@@ -333,6 +333,10 @@ ok('Responsive : titres et code en clamp vw, pas de 56px fixe',
   !html.includes('#titleScreen h1{font-size:56px}')&&
   html.includes('inset:68px 12px auto 12px'));
 
+/* Identite jouet en bois : plus aucun reste de la DA neon arcade */
+ok('Identite jouet en bois sans neon arcade',
+  html.includes('Identite jouet en bois')&&!html.includes('#0b0616')&&!html.includes('Press Start 2P'));
+
 /* Performance simulation */
 G.mission=19; T.startMission();
 const t0=performance.now(); run(60); const ms=performance.now()-t0;

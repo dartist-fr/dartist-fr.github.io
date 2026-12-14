@@ -9,9 +9,6 @@
 <meta name="description" content="Chars ! : bataille de chars en arène bois, 100 missions, coop et duel 1v1 en ligne par code.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
 <style>
   /* ===== Design tokens ===== */
   :root{
@@ -201,64 +198,75 @@
     font-size:13.5px;font-weight:700;color:var(--color-wood-text);white-space:nowrap}
   body:not(.is-playing) #help{display:none}
 
-  /* ===== Menus : direction artistique jeux2soiree (arcade neon) ===== */
+  /* ===== Identite jouet en bois, esprit Wii Play ===== */
   :root{
-    --arcade-bg:#0b0616; --arcade-panel:#140a26;
-    --arcade-text:#f3e9ff; --arcade-muted:#9d8bc4;
-    --neon-pink:#ff2e88; --neon-cyan:#22e6ff; --neon-yellow:#ffe14d;
-    --neon-green:#4dffa6; --neon-purple:#a855f7;
-    --font-display:'Press Start 2P',monospace;
-    --font-arcade:'VT323',monospace;
-    --arcade-bg-img:
-      linear-gradient(rgba(124,58,237,.12) 1px,transparent 1px),
-      linear-gradient(90deg,rgba(124,58,237,.12) 1px,transparent 1px),
-      radial-gradient(ellipse at 50% -10%,#2a1152 0%,var(--arcade-bg) 62%);
+    --toy-red:#c83226; --toy-red-dark:#962117; --toy-gold:#e8b64c;
+    --toy-cream:#fff8df; --toy-paper:#fffdf4; --toy-blue:#1f8fd0;
+    --toy-blue-dark:#146c9e; --toy-brown:#7a542c; --toy-shadow:rgba(92,58,18,.32);
   }
-  #titleScreen,#menu{background:var(--arcade-bg-img);background-size:44px 44px,44px 44px,100% 100%;
-    color:var(--arcade-text);font-family:var(--font-arcade)}
-  #titleScreen h1{font-family:var(--font-display);color:var(--neon-yellow);
-    text-shadow:0 0 18px rgba(255,225,77,.55),4px 4px 0 var(--neon-pink)}
-  #titleScreen h1 b{color:var(--neon-yellow)}
-  #titleScreen .title__press{color:var(--neon-cyan);font-family:var(--font-display);
-    font-size:clamp(.8rem,2.6vw,1.1rem);text-shadow:0 0 12px rgba(34,230,255,.7)}
-  .screen__bar{background:rgba(20,10,38,.92);color:var(--arcade-muted);
-    border-top:2px solid var(--neon-purple);font-family:var(--font-arcade);font-size:20px}
-  .screen__bar-button{background:transparent;color:var(--neon-cyan);
-    border:2px solid var(--neon-cyan);font-family:var(--font-arcade)}
-  .menu__preview .preview__band{background:var(--arcade-panel);
-    border:3px solid var(--neon-pink);box-shadow:0 0 22px rgba(255,46,136,.35)}
-  .menu__preview h1{font-family:var(--font-display);color:var(--neon-yellow);
-    text-shadow:3px 3px 0 var(--neon-pink)}
-  .menu__preview h1 b{color:var(--neon-yellow)}
-  .menu__preview .preview__subtitle{color:var(--arcade-text);font-size:21px}
-  #records{background:rgba(20,10,38,.88);border:2px solid var(--neon-purple);
-    color:var(--arcade-text);font-size:20px}
-  .button{background:var(--arcade-panel);color:var(--arcade-text);
-    border:3px solid var(--neon-cyan);border-radius:10px;
-    font-family:var(--font-arcade);font-size:26px;
-    box-shadow:0 0 14px rgba(34,230,255,.25)}
-  .button:hover{border-color:var(--neon-yellow);color:var(--neon-yellow);
-    box-shadow:0 0 20px rgba(255,225,77,.4)}
-  .button--primary{border-color:var(--neon-pink);color:#fff;
-    box-shadow:0 0 18px rgba(255,46,136,.45)}
-  .button:focus-visible,.screen__bar-button:focus-visible{
-    outline:3px solid var(--neon-yellow);outline-offset:3px}
-  .panel__keys{color:var(--arcade-muted);font-size:19px}
-  .panel__keys kbd{background:#241145;color:var(--neon-cyan);border:1px solid var(--neon-purple)}
-  #overlay{background:rgba(11,6,22,.78)}
-  .panel__card{background:var(--arcade-panel);color:var(--arcade-text);
-    border:3px solid var(--neon-purple);box-shadow:0 0 30px rgba(168,85,247,.4);
-    font-family:var(--font-arcade)}
-  .panel__card h2{font-family:var(--font-display);color:var(--neon-cyan);
-    font-size:clamp(.95rem,3.4vw,1.35rem);text-shadow:0 0 14px rgba(34,230,255,.6)}
-  .panel__stats{color:var(--arcade-text);font-size:23px}
-  .panel__code{background:#0b0616;border-color:var(--neon-yellow);color:var(--neon-yellow);
-    font-family:var(--font-display);text-shadow:0 0 16px rgba(255,225,77,.6)}
-  .panel__code-input{background:#0b0616;color:var(--neon-cyan);border-color:var(--neon-cyan);
-    font-family:var(--font-display)}
-  .panel__missions button{background:#241145;color:var(--arcade-text);
-    border:2px solid var(--neon-purple);font-family:var(--font-arcade);font-size:20px}
-  .panel__missions button:disabled{opacity:.35}
+  #titleScreen,#menu{color:#4a3b28;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;
+    background:
+      radial-gradient(circle at 18% 22%,rgba(255,255,255,.34) 0 34px,transparent 35px),
+      radial-gradient(circle at 84% 72%,rgba(255,255,255,.24) 0 42px,transparent 43px),
+      var(--wood-bg)}
+  #titleScreen .title__center{gap:18px}
+  #titleScreen h1{max-width:min(94vw,54rem);margin:0;padding:.16em .34em .2em;
+    background:linear-gradient(180deg,#d94335,var(--toy-red) 55%,var(--toy-red-dark));
+    border:5px solid var(--toy-gold);border-radius:24px;color:var(--toy-cream);
+    font-weight:900;letter-spacing:.04em;line-height:1;
+    box-shadow:0 10px 0 rgba(122,65,24,.28),0 18px 34px var(--toy-shadow),inset 0 3px 0 rgba(255,255,255,.35);
+    text-shadow:0 4px 0 rgba(92,20,8,.45)}
+  #titleScreen h1 b{color:#ffe27a}
+  #titleScreen .title__press{margin-top:12px;padding:10px 24px;border-radius:999px;
+    background:rgba(255,253,244,.92);border:3px solid #d9bd7c;color:var(--toy-blue-dark);
+    font-size:clamp(1rem,3.4vw,1.55rem);box-shadow:0 6px 16px var(--toy-shadow)}
+  .screen__bar{height:68px;background:linear-gradient(180deg,#fffdf4,#f2dfae);
+    border-top:4px solid #d9bd7c;color:var(--toy-brown);font-weight:900}
+  .screen__bar-button{background:linear-gradient(180deg,#fff,#dceefb);color:var(--toy-blue-dark);
+    border:3px solid #8fc3e8;box-shadow:0 4px 0 rgba(20,108,158,.22)}
+  .menu__preview .preview__frame{background:linear-gradient(180deg,#f7e7ba,#ecd9a8);
+    border:10px solid #c99b55;border-radius:18px;
+    box-shadow:0 10px 0 rgba(122,84,44,.22),0 18px 34px var(--toy-shadow),inset 0 0 0 3px rgba(255,248,223,.8)}
+  .menu__preview .preview__band{background:linear-gradient(180deg,#d94335,var(--toy-red-dark));
+    border:4px solid var(--toy-gold);border-radius:18px;
+    box-shadow:0 7px 0 rgba(122,65,24,.25),0 14px 26px var(--toy-shadow)}
+  .menu__preview h1{color:var(--toy-cream);font-weight:900;text-shadow:0 3px 0 rgba(92,20,8,.45)}
+  .menu__preview h1 b{color:#ffe27a}
+  .menu__preview .preview__subtitle{color:var(--toy-cream);font-size:1rem}
+  #records{background:rgba(255,253,244,.94);border:3px solid #d9bd7c;color:var(--toy-brown);
+    box-shadow:0 6px 16px var(--toy-shadow)}
+  .button{background:linear-gradient(180deg,#ffffff,#eaf6fd);color:#4d5b66;
+    border:3px solid #a9cfe6;border-radius:999px;font-family:inherit;font-size:1.35rem;
+    box-shadow:0 6px 0 rgba(92,58,18,.18),0 12px 22px rgba(92,58,18,.16),inset 0 2px 0 #fff}
+  .button:hover{border-color:var(--toy-blue);color:var(--toy-blue-dark);
+    background:linear-gradient(180deg,#fff,#d9f0fd);transform:translateY(-2px) scale(1.015)}
+  .button:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(92,58,18,.2)}
+  .button--primary{background:linear-gradient(180deg,#e65343,var(--toy-red-dark));
+    border-color:var(--toy-gold);color:var(--toy-cream);
+    box-shadow:0 7px 0 rgba(122,65,24,.3),0 16px 28px var(--toy-shadow),inset 0 3px 0 rgba(255,255,255,.35)}
+  .button--primary:hover{background:linear-gradient(180deg,#f06452,#b02a20);color:#fff}
+  .button:focus-visible,.screen__bar-button:focus-visible{outline:4px solid var(--toy-blue);outline-offset:3px}
+  .panel__keys{background:rgba(255,253,244,.96);border:3px solid #d9bd7c;color:#66543a;
+    box-shadow:0 8px 20px var(--toy-shadow)}
+  .panel__keys kbd{background:#fff8df;color:var(--toy-brown);border:1px solid #d9bd7c;border-bottom-width:3px}
+  #overlay{background:rgba(74,49,20,.42);backdrop-filter:blur(3px)}
+  .panel__card{background:linear-gradient(180deg,var(--toy-paper),#fff3cf);color:#4a3b28;
+    border:5px solid #d9bd7c;border-radius:28px;
+    box-shadow:0 10px 0 rgba(122,84,44,.24),0 24px 48px rgba(74,49,20,.38);font-family:inherit}
+  .panel__card h2{color:var(--toy-red-dark);font-size:clamp(1.55rem,5vw,2.35rem);
+    text-shadow:0 2px 0 #fff}
+  .panel__stats{color:#66543a}
+  .panel__code{background:linear-gradient(180deg,#fff8df,#f4df9f);border:4px dashed var(--toy-gold);
+    color:var(--toy-red-dark);font-family:inherit;text-shadow:0 2px 0 #fff;
+    box-shadow:inset 0 3px 10px rgba(122,84,44,.18)}
+  .panel__code-input{background:#fffdf4;color:var(--toy-blue-dark);border-color:#8fc3e8;font-family:inherit}
+  .panel__missions button{background:linear-gradient(180deg,#fff8df,#ecd9a8);color:var(--toy-brown);
+    border:2px solid #c99b55;font-family:inherit;box-shadow:0 3px 0 rgba(122,84,44,.25)}
+  .panel__missions button.panel__mission--done{background:linear-gradient(180deg,#ffe27a,#f2c41c);
+    border-color:var(--toy-gold);color:#7a4d00}
+  #btnMine,#btnPause{background:linear-gradient(180deg,#fff,#dceefb);border-color:#8fc3e8;color:var(--toy-blue-dark)}
+  .touch__stick{background:rgba(255,248,223,.34);border-color:rgba(255,253,244,.9)}
+  .touch__knob{background:linear-gradient(180deg,#fff,#dceefb);border-color:var(--toy-blue)}
   @media (prefers-reduced-motion:reduce){
     *{animation:none!important;transition:none!important}
   }
@@ -2238,7 +2246,7 @@ hud();
 setTimeout(function(){
   if(!window.__charsStarted){
     var d=document.createElement('div');
-    d.style.cssText='position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:#0b0616;color:#f3e9ff;font-family:monospace;font-size:22px;text-align:center;padding:24px';
+    d.style.cssText='position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:#f4e3b2;color:#7a542c;font-family:'Trebuchet MS',sans-serif;font-weight:800;font-size:22px;text-align:center;padding:24px';
     d.textContent='Le jeu n\'a pas pu charger ses librairies (connexion ?). Recharge la page.';
     document.body.appendChild(d);
   }
